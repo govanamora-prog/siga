@@ -8,3 +8,6 @@ Pendentes: atribuição múltipla, dependências, itens de checklist, itens de o
 
 ## Atualização 0.8
 Execute migrations/011_budget_models.sql no Supabase antes do deploy. Modelos e grades são planejamento separado das alocações existentes; preços por tamanho e sincronização automática da quantidade ainda não implementados. Quantidades desconhecidas ficam nulas. Não execute novamente a migration após sucesso. Build e integração precisam ser testados no ambiente real.
+
+## Atualização v0.9
+Execute PACOTE_01_orcamentos_v2.sql e depois migrations/016_save_budget_model.sql no Supabase antes de publicar. O cadastro de grades usa RPC transacional e variantes relacionais. Preços específicos e distribuição usam as tabelas do pacote 01. Não inclui credenciais, logo ou fonte proprietária. Teste login, cadastro de grade e compra em ambiente de teste antes de usar em produção.
