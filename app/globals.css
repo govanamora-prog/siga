@@ -862,3 +862,45 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .supplier-pending17{margin:16px 0;padding-bottom:4px}.supplier-pending17 p{padding:0 16px}
 @media(max-width:1200px){.budget-grid17{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.budget-grid17{grid-template-columns:1fr}}
+
+/* Logo original SIGA BEM */
+.shell aside .brand { display:flex; justify-content:center; align-items:center; width:100%; flex-shrink:0; padding: 0 0 24px; }
+.shell aside .brand img { display:block; width:164px; max-width:100%; height:auto; margin:0; object-fit:contain; }
+.login .login-logo { display:block; width:164px; max-width:100%; height:auto; margin:0 auto 20px; }
+
+/* Editor de modelos dentro do item */
+.budget-inline-editor { min-width:0; width:100%; box-sizing:border-box; padding:12px; margin:12px 0; background:#FFF9F3; border:1px solid #E6D3C3; border-radius:10px; }
+.budget-inline-editor form { display:grid; gap:10px; min-width:0; }
+.budget-inline-editor h2 { font-size:18px; margin:0 0 12px; }
+.budget-inline-editor label { display:grid; gap:4px; min-width:0; }
+.budget-inline-editor input,.budget-inline-editor textarea { width:100%; min-width:0; box-sizing:border-box; }
+.budget-inline-editor .size-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.budget-inline-editor .toolbar { flex-wrap:wrap; }
+
+/* Fotos dos itens e modelos */
+.photo20{width:100%;min-width:0;margin:8px 0}.photo20 img,.photo20-empty{width:100%;height:140px;object-fit:contain;border-radius:8px;background:#f5f5f5}.photo20-empty{display:grid;place-items:center;color:#8a6f60;font:12px Archivo,Arial,sans-serif}.photo20-actions{display:grid;gap:8px}.photo20-actions label{display:grid;gap:6px;color:#011e63;font-weight:700}.photo20-actions input{width:100%;min-width:0;font-size:12px}.photo20-actions small{font-size:11px}.photo20 [role=alert]{color:#b51d00;font-size:12px;overflow-wrap:anywhere}
+
+/* v0.22 — cards de tarefas somente dentro das frentes */
+.dash16-fronts .front-linked-tasks{display:grid;gap:12px;margin-top:16px;padding:0 5px 6px 0;min-width:0}
+.dash16-fronts .front-linked-task{background:#fff;border:0;border-radius:10px;padding:14px 16px;box-shadow:5px 5px 0 #0A0A0A;min-width:0;margin:0;color:#E03200}
+.dash16-fronts .front-linked-task h4{font-family:'Archivo Black','Archivo',sans-serif;font-size:clamp(15px,1.4vw,21px);font-weight:900;text-transform:uppercase;line-height:1.2;color:#E03200;margin:0 0 10px;overflow-wrap:anywhere}
+.dash16-fronts .front-linked-task p{font-family:'Archivo',sans-serif;font-size:14px;color:#E03200;margin:0;line-height:1.4;overflow-wrap:anywhere}
+
+/* v0.24 — Kanban exclusivo do menu Tarefas */
+.kanban24{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;margin-top:18px}
+.kanban24-column{padding:16px;border-radius:14px;min-width:0;background:#E03200;color:#FFC801}
+.kanban24-column.em_andamento{background:#FFC801;color:#E03200}
+.kanban24-column.concluido{background:#011E63;color:#36B7F0}
+.kanban24-column>h2{color:inherit;font-size:clamp(18px,1.7vw,28px);font-weight:900;margin:0 0 16px}
+.kanban24-card{background:#FFFDFA;color:#171717;border:1px solid #E6D3C3;border-radius:10px;padding:16px;box-shadow:6px 6px 0 #000;margin:0 6px 16px 0;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:155px;gap:10px}
+.kanban24-card:last-child{margin-bottom:6px}
+.kanban24-card h3{color:#171717;font-size:17px;font-weight:900;margin:0}
+.kanban24-card p{margin:0;font-size:14px;color:#171717}
+.kanban24-card .kanban24-meta{color:#806D60}
+.kanban24-actions{display:flex;justify-content:flex-start;margin-top:auto;padding-top:12px}
+.kanban24-actions button{background:#E03200;color:#FFC801;border:1px solid #FFC801;border-radius:8px;padding:10px 16px;font-weight:900}
+.kanban24-column.concluido .kanban24-actions{justify-content:flex-end}
+.kanban24-column.concluido .kanban24-actions button{background:#FFC801;color:#011E63;border-color:#011E63}
+.kanban24-column.concluido .kanban24-card{min-height:110px}
+.kanban24-empty{color:inherit;font-weight:600}
+@media(max-width:900px){.kanban24{grid-template-columns:1fr}}
