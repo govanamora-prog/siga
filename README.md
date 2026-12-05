@@ -11,3 +11,6 @@ Execute migrations/011_budget_models.sql no Supabase antes do deploy. Modelos e 
 
 ## Atualização v0.9
 Execute PACOTE_01_orcamentos_v2.sql e depois migrations/016_save_budget_model.sql no Supabase antes de publicar. O cadastro de grades usa RPC transacional e variantes relacionais. Preços específicos e distribuição usam as tabelas do pacote 01. Não inclui credenciais, logo ou fonte proprietária. Teste login, cadastro de grade e compra em ambiente de teste antes de usar em produção.
+
+## Revisão de formulários 05/12
+Formulários de tarefa e orçamento revisados. Exclusão lógica por archived_at; exige permissões RLS de UPDATE. Responsável usa tasks.responsible_id e profiles ativos de produção: confirme o campo no banco antes de publicar. Foto por URL (não upload Storage). Seleção de cotação é comparação local, não aprovação persistida. U é exibido para a chave UNICO existente. Nenhuma migration foi aplicada. Validação sintática TSX e PostCSS realizada; build completo e integração Supabase pendentes.
