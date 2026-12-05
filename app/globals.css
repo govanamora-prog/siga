@@ -1,3 +1,2179 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+/* SIGA HUB — CSS consolidado | 05/12/2026 */
+
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&display=swap");
+
+:root {
+  --bg: #FFF9F3;
+  --card: #FFFDFA;
+  --red: #E03200;
+  --navy: #011E63;
+  --blue: #24279C;
+  --vermelho: #E44229;
+  --carmin: #ff2301;
+  --lightblue: #018BCC;
+  --yellow: #FFC801;
+  --amarelo: #FDE23B;
+  --ink: #11120d;
+  --dark: #0a0a0a;
+  --gray: #171717;
+  --light: #d4d4d4;
+  --claro: #fafafa;
+  --surface: #f5f5f5;
+  --muted: #8A6F60;
+  --border: #E6D3C3;
+  --body: Archivo, Arial, sans-serif;
+  --title: "Archivo", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  color: var(--ink);
+}
+
+h1,h2,h3,.brand,nav button {
+  font-family: var(--title);
+  font-weight: 900;
+}
+
+h1 {
+  color: var(--red);
+  margin: 4px 0;
+}
+
+h2 {
+  color: var(--red);
+}
+
+small {
+  color: var(--muted);
+}
+
+.shell {
+  display: grid;
+  min-height: 100vh;
+}
+
+aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  border-right: 2px solid var(--border);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #011E63;
+}
+
+.brand {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.brand span {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+nav {
+  display: grid;
+  gap: 4px;
+}
+
+nav button {
+  text-align: left;
+  color: var(--red);
+  font-size: 16px;
+}
+
+nav button.active {
+  background: var(--yellow);
+  color: white;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+header strong {
+  color: var(--red);
+}
+
+section {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.count,.fronts section {
+  background: var(--blue);
+  color: white;
+  border: 0;
+}
+
+.count h2,.count small,.fronts h3 {
+  color: white;
+}
+
+.count h2 {
+  margin: 0;
+}
+
+.metrics,.fronts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+  gap: 20px;
+}
+
+.metrics h2 {
+  color: var(--blue);
+  font-size: 32px;
+  margin: 8px 0;
+}
+
+.fronts {
+  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+}
+
+button,input,select,textarea {
+  font: inherit;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+input,select,textarea {
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--ink);
+  min-width: 0;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.tablewrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--muted);
+}
+
+.login {
+  max-width: 420px;
+  margin: 12vh auto;
+  padding: 32px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.editor {
+  max-width: 650px;
+}
+
+[role=alert] {
+  color: #a52a00;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:700px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  aside {
+    position: static;
+    height: auto;
+    padding: 16px;
+  }
+
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+
+  nav button {
+    white-space: nowrap;
+  }
+
+  main {
+    padding: 18px;
+  }
+
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .login {
+    margin: 24px 12px;
+  }
+}
+
+.budget-item {
+  margin: 4px;
+}
+
+.budget-model {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.size-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.size-grid input {
+  width: 100%;
+}
+
+.budget-model {
+  background: var(--bg);
+  padding: 18px;
+}
+
+.toolbar {
+  align-items: center;
+}
+
+.toolbar h2 {
+  margin: 0 auto 0 0;
+}
+
+.fronts {
+  gap: 24px;
+}
+
+.tablewrap button {
+  margin: 4px;
+}
+
+.size-grid {
+  grid-template-columns: repeat(auto-fit,minmax(100px,1fr));
+}
+
+.item-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.item-photo img {
+  height: 180px;
+  border: 1px solid #E6D3C3;
+  border-radius: 12px;
+  background: #FFFDFA;
+}
+
+.danger {
+  background: #B51D00;
+  color: white;
+  margin-left: 8px;
+}
+
+/* Sidebar expansível */
+
+.shell {
+  grid-template-columns: var(--rail) minmax(0,1fr);
+  transition: grid-template-columns .22s ease;
+}
+
+.shell.sidebar-pinned {
+  grid-template-columns: var(--expanded) minmax(0,1fr);
+}
+
+.hub-sidebar {
+  width: var(--rail);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 100dvh;
+  background: var(--navy);
+  padding: 16px 8px;
+  gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: width .22s ease;
+  scrollbar-width: thin;
+}
+
+.hub-sidebar:hover,.hub-sidebar:focus-within,.sidebar-pinned .hub-sidebar {
+  width: var(--expanded);
+  box-shadow: 8px 0 24px #2a1a1410;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+
+.hub-sidebar svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
+.hub-sidebar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 11px;
+  white-space: nowrap;
+  text-align: left;
+  background: transparent;
+  color: var(--yellow);
+  border: 0;
+  border-radius: 8px;
+}
+
+.hub-sidebar .sidebar-toggle {
+  flex: 0 0 46px;
+  width: 46px;
+  padding: 10px 11px;
+}
+
+.hub-sidebar nav {
+  display: grid;
+  gap: 4px;
+  overflow: visible;
+}
+
+.hub-sidebar nav button.active {
+  background: var(--blue);
+  color: white;
+}
+
+.hub-sidebar button:not(.active):hover {
+  background: #E6D3C3;
+  color: var(--ink);
+}
+
+.hub-sidebar button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.sidebar-label {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity .15s ease;
+  pointer-events: none;
+}
+
+.hub-sidebar:hover .sidebar-label,.hub-sidebar:focus-within .sidebar-label,.sidebar-pinned .sidebar-label {
+  opacity: 1;
+}
+
+.hub-sidebar .brand {
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+.hub-sidebar .brand span {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.sidebar-role {
+  padding-left: 11px;
+  min-height: 18px;
+}
+
+.hub-sidebar .sidebar-exit {
+  margin-top: auto;
+}
+
+@media(max-width:700px) {
+  .shell,.shell.sidebar-pinned {
+    grid-template-columns: var(--rail) minmax(0,1fr);
+  }
+
+  .hub-sidebar {
+    position: sticky;
+    height: 100dvh;
+  }
+
+  .hub-sidebar:hover,.hub-sidebar:focus-within,.sidebar-pinned .hub-sidebar {
+    width: min(var(--expanded),85vw);
+  }
+
+  .shell main {
+    padding: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .shell header {
+    gap: 8px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .shell,.hub-sidebar,.sidebar-label {
+    transition: none;
+  }
+}
+
+/* Frentes expansíveis */
+
+.front-expand {
+  align-items: start;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr));
+  perspective: 1200px;
+}
+
+.front-expand .front-card {
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px #2a1a1414;
+  transition: transform .3s ease,box-shadow .3s ease;
+}
+
+.front-trigger {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  background: transparent;
+  color: white;
+  border-radius: 14px;
+}
+
+.front-heading {
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--title);
+  font-size: 22px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.front-chevron {
+  font-family: Arial,sans-serif;
+  transition: transform .3s ease;
+}
+
+.is-open .front-chevron {
+  transform: rotate(180deg);
+}
+
+.front-progress {
+  height: 7px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.front-progress>span {
+  display: block;
+  height: 100%;
+  transition: width .3s ease;
+}
+
+.front-caption {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.front-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: rotateX(-8deg);
+  transform-origin: top;
+  transition: grid-template-rows .35s ease,opacity .3s ease,transform .35s ease;
+  visibility: hidden;
+}
+
+.is-open .front-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: rotateX(0);
+  visibility: visible;
+}
+
+.front-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.front-details {
+  padding: 18px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.front-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+}
+
+.front-stats>div {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.front-stats strong {
+  display: block;
+  color: var(--blue);
+  font-size: 24px;
+}
+
+.front-stats small {
+  font-size: 11px;
+}
+
+.front-details h4 {
+  color: var(--red);
+  margin-bottom: 8px;
+}
+
+.front-task-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  max-height: 300px;
+  overflow: auto;
+}
+
+.front-task-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 4px;
+}
+
+.front-trigger:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: -5px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .front-card,.front-reveal,.front-chevron,.front-progress>span {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Orçamentos expansíveis */
+
+.budget-expand-grid {
+  display: grid;
+}
+
+.budget-expand-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 5px 16px #2a1a1414;
+  transition: transform .3s ease,box-shadow .3s ease;
+}
+
+.budget-expand-card.is-open {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px #2a1a1426;
+}
+
+.budget-expand-trigger {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  border-radius: 0;
+  min-height: 92px;
+}
+
+.budget-thumb {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.budget-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.budget-expand-heading {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.budget-expand-heading strong {
+  font-family: var(--title);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.budget-expand-heading small {
+  font-family: var(--body);
+  font-weight: 400;
+}
+
+.budget-chevron {
+  font-size: 24px;
+  transition: transform .3s ease;
+}
+
+.budget-expand-card.is-open .budget-chevron {
+  transform: rotate(180deg);
+}
+
+.budget-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: rotateX(-8deg);
+  transform-origin: top;
+  transition: grid-template-rows .35s ease,opacity .3s ease,transform .35s ease;
+  visibility: hidden;
+}
+
+.budget-expand-card.is-open .budget-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+.budget-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.budget-details {
+  color: var(--ink);
+}
+
+.budget-expand-trigger:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: -5px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .budget-expand-card,.budget-reveal,.budget-chevron {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* SIGA HUB — v0.15 | Referência neobrutalista */
+
+:root {
+  --panel-red: #B51D00;
+  --hard-shadow: 6px 6px 0 #0A0A0A;
+  --radius: 12px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+.shell:not(:has(.hub-sidebar)), .shell.sidebar-pinned {
+  grid-template-columns: 248px minmax(0,1fr);
+}
+
+aside, .hub-sidebar {
+  background: var(--navy);
+  border: 0;
+  color: var(--yellow);
+}
+
+.sidebar-pinned .hub-sidebar, .hub-sidebar:hover, .hub-sidebar:focus-within {
+  padding: 28px 20px 20px;
+}
+
+.brand {
+  color: var(--yellow);
+  font-weight: 900;
+}
+
+.brand img {
+  display: block;
+  max-width: 100%;
+  width: 150px;
+  height: auto;
+  margin: 0 auto 24px;
+}
+
+aside small {
+  color: var(--yellow);
+}
+
+aside nav button, .hub-sidebar nav button {
+  color: var(--yellow);
+  background: transparent;
+  font-weight: 900;
+  min-height: 44px;
+}
+
+aside nav button.active, .hub-sidebar nav button.active {
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.hub-sidebar button:not(.active):hover, aside nav button:hover {
+  background: var(--blue);
+  color: white;
+}
+
+.hub-sidebar .sidebar-exit {
+  background: var(--yellow);
+  color: var(--navy);
+  align-self: flex-start;
+}
+
+main {
+  background: var(--bg);
+}
+
+header {
+  border-bottom: 3px solid var(--yellow);
+  padding-bottom: 12px;
+}
+
+h1 {
+  text-transform: none;
+  font-weight: 900;
+}
+
+h2,h3 {
+  font-weight: 900;
+}
+
+section {
+  border: 1px solid var(--border);
+}
+
+button {
+  background: var(--navy);
+  color: var(--yellow);
+  font-weight: 900;
+}
+
+button.secondary {
+  background: var(--card);
+  color: var(--panel-red);
+  border: 1px solid var(--panel-red);
+}
+
+button.danger,.danger {
+  background: var(--panel-red);
+  color: white;
+}
+
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline: 3px solid var(--lightblue);
+  outline-offset: 2px;
+}
+
+.count {
+  background: var(--panel-red);
+  color: var(--yellow);
+  box-shadow: var(--hard-shadow);
+  border: 0;
+}
+
+.count h2,.count small,.count h3 {
+  color: var(--yellow);
+}
+
+.count h2 {
+  font-size: clamp(24px,3vw,38px);
+}
+
+.metrics {
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 20px;
+}
+
+.metrics > section,.metrics > article,.metrics > div {
+  background: var(--navy);
+  color: var(--yellow);
+  border: 0;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: var(--hard-shadow);
+  min-width: 0;
+}
+
+.metrics > :nth-child(even) {
+  background: var(--panel-red);
+}
+
+.metrics h2,.metrics small,.metrics strong {
+  color: var(--yellow);
+}
+
+/* Wrappers opcionais: usar apenas se já existirem ou forem adicionados ao HTML. */
+
+.dashboard-top {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px,1fr);
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.dashboard-top .count,.dashboard-top .metrics > * {
+  margin: 0;
+}
+
+.dashboard-panels,.dashboard-columns {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.fronts-panel,.front-panel {
+  background: var(--yellow);
+  border: 0;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.fronts-panel h2,.front-panel h2 {
+  color: var(--navy);
+}
+
+.my-tasks,.tasks-panel {
+  background: var(--panel-red);
+  border: 0;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.my-tasks h2,.tasks-panel h2 {
+  color: var(--yellow);
+}
+
+.my-tasks .task-card,.tasks-panel .task-card,.my-tasks .task-row,.tasks-panel .task-row {
+  background: var(--card);
+  color: var(--ink);
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: var(--hard-shadow);
+  margin-bottom: 14px;
+}
+
+.fronts,.front-expand {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 20px;
+  perspective: none;
+}
+
+.fronts {
+  background: var(--yellow);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.fronts section,.front-expand .front-card {
+  background: var(--card);
+  color: var(--navy);
+  border: 0;
+  box-shadow: var(--hard-shadow);
+  border-radius: 10px;
+}
+
+.front-expand .front-card.is-open {
+  box-shadow: var(--hard-shadow);
+  transform: none;
+}
+
+.fronts h3,.front-trigger,.front-heading,.front-caption {
+  color: var(--navy);
+}
+
+.front-trigger {
+  min-height: 104px;
+  padding: 16px;
+  gap: 12px;
+}
+
+.front-progress {
+  background: var(--light);
+}
+
+.front-progress > span {
+  background: var(--yellow);
+}
+
+.front-reveal,.budget-reveal {
+  transform: none;
+}
+
+.budget-expand-grid {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 18px;
+  perspective: none;
+  align-items: start;
+}
+
+.budget-expand-card,.budget-expand-card.is-open {
+  box-shadow: var(--hard-shadow);
+  transform: none;
+  border-radius: 12px;
+}
+
+.budget-expand-trigger {
+  background: var(--navy);
+  color: var(--yellow);
+  flex-wrap: wrap;
+}
+
+.budget-expand-heading small {
+  color: var(--yellow);
+}
+
+.budget-details {
+  padding: 12px;
+}
+
+.item-photo img {
+  width: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.kanban,.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.kanban-column {
+  background: var(--yellow);
+  padding: 14px;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.kanban-column:nth-child(2) {
+  background: var(--panel-red);
+}
+
+.kanban-column:nth-child(3) {
+  background: var(--navy);
+}
+
+.kanban-column h2,.kanban-column h3 {
+  color: var(--navy);
+}
+
+.kanban-column:nth-child(n/**/+2) h2,.kanban-column:nth-child(n/**/+2) h3 {
+  color: var(--yellow);
+}
+
+.kanban .task-card,.kanban-board .task-card {
+  background: var(--card);
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: var(--hard-shadow);
+  margin-bottom: 16px;
+}
+
+.tablewrap {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.tablewrap th {
+  background: var(--navy);
+  color: var(--yellow);
+  position: sticky;
+  top: 0;
+}
+
+.tablewrap td {
+  background: var(--card);
+}
+
+.tablewrap tr:nth-child(even) td {
+  background: var(--bg);
+}
+
+.tablewrap button {
+  white-space: nowrap;
+}
+
+.login {
+  box-shadow: var(--hard-shadow);
+}
+
+@media(max-width:1250px) {
+  .dashboard-top {
+    grid-template-columns: 1fr;
+  }
+
+  .budget-expand-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .metrics {
+    grid-template-columns: repeat(auto-fit,minmax(120px,1fr));
+  }
+}
+
+@media(max-width:850px) {
+  .dashboard-panels,.dashboard-columns,.kanban,.kanban-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:700px) {
+  .shell:not(:has(.hub-sidebar)) {
+    grid-template-columns: 1fr;
+  }
+
+  .shell.sidebar-pinned {
+    grid-template-columns: var(--rail) minmax(0,1fr);
+  }
+
+  .budget-expand-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hub-sidebar:hover,.hub-sidebar:focus-within,.sidebar-pinned .hub-sidebar {
+    padding: 16px 8px;
+  }
+
+  main {
+    padding: 16px;
+  }
+}
+
+/* Dashboard v0.16 — estrutura da referência */
+
+.dash16 {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.dash16-top {
+  display: grid;
+  grid-template-columns: minmax(0,1.85fr) minmax(0,1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.dash16-metrics {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 14px;
+}
+
+.dash16-metrics section,.dash16-count {
+  background: #011E63;
+  color: #FFC801;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: 6px 6px 0 #0A0A0A;
+  padding: 16px;
+  margin: 0;
+  min-width: 0;
+}
+
+.dash16-metrics section:nth-child(even),.dash16-count {
+  background: #B51D00;
+}
+
+.dash16 h2,.dash16 h3 {
+  margin: 0 0 8px;
+  font-family: Archivo,Arial,sans-serif;
+  font-weight: 900;
+}
+
+.dash16-metrics h2,.dash16-count h2,.dash16-count h3 {
+  color: #FFC801;
+}
+
+.dash16-count h2 {
+  font-size: clamp(18px,2.1vw,36px);
+}
+
+.dash16-panels {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 18px;
+  align-items: start;
+  max-width: 900px;
+}
+
+.dash16-fronts,.dash16-tasks {
+  padding: 18px;
+  border: 0;
+  border-radius: 12px;
+  margin: 0;
+  background: #FFC801;
+  color: #011E63;
+  min-width: 0;
+}
+
+.dash16-tasks {
+  background: #B51D00;
+  color: #FFC801;
+}
+
+.dash16-fronts>h2,.dash16-tasks>h2 {
+  color: inherit;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.dash16-fronts details,.dash16-tasks article {
+  background: #FFFDFA;
+  color: #11120D;
+  border-radius: 9px;
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: 6px 6px 0 #0A0A0A;
+}
+
+.dash16-fronts summary {
+  cursor: pointer;
+  color: #011E63;
+  list-style: none;
+}
+
+.dash16-fronts progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  accent-color: #FFC801;
+  margin: 14px 0;
+}
+
+.dash16-tasks article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dash16-tasks article small {
+  display: block;
+  margin-top: 8px;
+  color: #8A6F60;
+}
+
+@media(max-width:1100px) {
+  .dash16-top {
+    grid-template-columns: 1fr;
+  }
+
+  .dash16-metrics {
+    grid-template-columns: repeat(auto-fit,minmax(100px,1fr));
+  }
+}
+
+@media(max-width:700px) {
+  .dash16-panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* expansão independente, sem alterar os dados */
+
+.budget-grid17 {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.budget-card17,.supplier-pending17 {
+  background: #FFFDFA;
+  border: 1px solid #E6D3C3;
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 #0A0A0A;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.budget-card17 summary,.supplier-pending17 summary {
+  cursor: pointer;
+  padding: 16px;
+  color: #011E63;
+  font-weight: 700;
+  list-style: none;
+}
+
+.budget-card17 summary::after,.supplier-pending17 summary::after {
+  content: "+";
+  float: right;
+  color: #24279C;
+}
+
+.budget-card17[open] summary::after,.supplier-pending17[open] summary::after {
+  content: "−";
+}
+
+.budget-card17 summary small {
+  display: block;
+  margin-top: 8px;
+  color: #8A6F60;
+  font-weight: 400;
+}
+
+.budget-body17 {
+  border-top: 1px solid #E6D3C3;
+}
+
+.budget-body17 button {
+  white-space: normal;
+  max-width: 100%;
+}
+
+.supplier-pending17 {
+  margin: 16px 0;
+  padding-bottom: 4px;
+}
+
+.supplier-pending17 p {
+  padding: 0 16px;
+}
+
+@media(max-width:1200px) {
+  .budget-grid17 {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:640px) {
+  .budget-grid17 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Logo original SIGA BEM */
+
+.shell aside .brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  flex-shrink: 0;
+  padding: 0 0 24px;
+}
+
+.shell aside .brand img {
+  display: block;
+  width: 164px;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  object-fit: contain;
+}
+
+.login .login-logo {
+  display: block;
+  width: 164px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 20px;
+}
+
+/* Editor de modelos dentro do item */
+
+.budget-inline-editor {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 12px 0;
+  background: #FFF9F3;
+  border: 1px solid #E6D3C3;
+  border-radius: 10px;
+}
+
+.budget-inline-editor form {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.budget-inline-editor h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.budget-inline-editor label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.budget-inline-editor input,.budget-inline-editor textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.budget-inline-editor .size-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+
+.budget-inline-editor .toolbar {
+  flex-wrap: wrap;
+}
+
+/* Fotos dos itens e modelos */
+
+.photo20 {
+  width: 100%;
+  min-width: 0;
+  margin: 8px 0;
+}
+
+.photo20 img,.photo20-empty {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f5f5f5;
+}
+
+.photo20-empty {
+  display: grid;
+  place-items: center;
+  color: #8a6f60;
+  font: 12px Archivo,Arial,sans-serif;
+}
+
+.photo20-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.photo20-actions label {
+  display: grid;
+  gap: 6px;
+  color: #011e63;
+  font-weight: 700;
+}
+
+.photo20-actions input {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.photo20-actions small {
+  font-size: 11px;
+}
+
+.photo20 [role=alert] {
+  color: #b51d00;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* cards de tarefas somente dentro das frentes */
+
+.dash16-fronts .front-linked-tasks {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 0 5px 6px 0;
+  min-width: 0;
+}
+
+.dash16-fronts .front-linked-task {
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 0;
+  margin: 0;
+  color: #E03200;
+}
+
+.dash16-fronts .front-linked-task h4 {
+  font-family: "Archivo Black","Archivo",sans-serif;
+  font-size: clamp(15px,1.4vw,21px);
+  font-weight: 900;
+  line-height: 1.2;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.dash16-fronts .front-linked-task p {
+  font-family: "Archivo",sans-serif;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Kanban exclusivo do menu Tarefas */
+
+.kanban24 {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+}
+
+.kanban24-column {
+  padding: 16px;
+  border-radius: 14px;
+  min-width: 0;
+  background: #E03200;
+  color: #FFC801;
+}
+
+.kanban24-column.em_andamento {
+  background: #FFC801;
+  color: #E03200;
+}
+
+.kanban24-column.concluido {
+  background: #011E63;
+  color: #36B7F0;
+}
+
+.kanban24-column>h2 {
+  color: inherit;
+  font-size: clamp(18px,1.7vw,28px);
+  font-weight: 900;
+  margin: 0 0 16px;
+}
+
+.kanban24-card {
+  background: #FFFDFA;
+  color: #171717;
+  border: 1px solid #E6D3C3;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 6px 6px 0 #000;
+  margin: 0 6px 16px 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  min-height: 155px;
+  gap: 10px;
+}
+
+.kanban24-card:last-child {
+  margin-bottom: 6px;
+}
+
+.kanban24-card h3 {
+  color: #171717;
+  font-weight: 900;
+  margin: 0;
+}
+
+.kanban24-card p {
+  margin: 0;
+  font-size: 14px;
+  color: #171717;
+}
+
+.kanban24-card .kanban24-meta {
+  color: #806D60;
+}
+
+.kanban24-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.kanban24-actions button {
+  background: #E03200;
+  color: #FFC801;
+  border: 1px solid #FFC801;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 900;
+}
+
+.kanban24-column.concluido .kanban24-actions {
+  justify-content: flex-end;
+}
+
+.kanban24-column.concluido .kanban24-actions button {
+  background: #FFC801;
+  color: #011E63;
+  border-color: #011E63;
+}
+
+.kanban24-column.concluido .kanban24-card {
+  min-height: 110px;
+}
+
+.kanban24-empty {
+  color: inherit;
+  font-weight: 600;
+}
+
+@media(max-width:900px) {
+  .kanban24 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Kanban — divisão independente das três colunas */
+
+.kanban24, .kanban, .kanban-board {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.kanban24-column, .kanban-column {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  height: auto;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.kanban24-column:nth-child(1), .kanban-column:nth-child(1) {
+  background: #E03200;
+  color: #FFC801;
+}
+
+.kanban24-column:nth-child(2), .kanban-column:nth-child(2) {
+  background: #FFC801;
+  color: #E03200;
+}
+
+.kanban24-column:nth-child(3), .kanban-column:nth-child(3) {
+  background: #011E63;
+  color: #018BCC;
+}
+
+.kanban24-column > h2, .kanban-column > h2, .kanban-column > h3 {
+  color: inherit;
+}
+
+.kanban24-card, .kanban-column .task-card {
+  flex: 0 0 auto;
+  min-width: 0;
+  background: #FFFDFA;
+  color: #171717;
+  box-shadow: 6px 6px 0 #000;
+}
+
+/* somente aparência das frentes, dimensões anteriores preservadas */
+
+.dash16-fronts > details {
+  background: #fff;
+}
+
+.dash16-fronts > details > summary h3 {
+  color: #011E63;
+  text-transform: uppercase;
+}
+
+.dash16-fronts > details > summary progress {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: #011E63;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.dash16-fronts progress::-webkit-progress-bar {
+  background: #011E63;
+  border-radius: 999px;
+}
+
+.dash16-fronts progress::-webkit-progress-value {
+  background: #FFC801;
+  border-radius: 999px;
+}
+
+.dash16-fronts progress::-moz-progress-bar {
+  background: #FFC801;
+  border-radius: 999px;
+}
+
+.dash16-fronts > details > summary small {
+  display: block;
+  text-align: right;
+  color: #011E63;
+}
+
+.dash16-fronts .front-linked-task {
+  background: transparent;
+  border-bottom: 2px solid #FFC801;
+  box-shadow: none;
+}
+
+.dash16-fronts .front-linked-task h4 {
+  color: #011E63;
+  text-transform: none;
+}
+
+.dash16-fronts .front-linked-task p {
+  color: #8A6F60;
+}
+
+/* Figma 05/12 — componentes do dashboard e orçamento */
+
+:root {
+  --front-red: #B51D00;
+  --task-red: #B82800;
+}
+
+.dash-design .dash16-count {
+  width: max-content;
+  max-width: 100%;
+  box-shadow: none;
+  border-radius: 4px;
+}
+
+.design-panels {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 304px;
+  gap: 22px;
+  align-items: start;
+}
+
+.design-fronts,.design-my {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 16px;
+  margin: 0;
+  min-width: 0;
+}
+
+.design-fronts>h2,.design-my>h2 {
+  font: 900 22px Archivo,Arial,sans-serif;
+  color: var(--navy);
+  margin: 0 0 23px;
+}
+
+.design-my>h2 {
+  color: var(--yellow);
+}
+
+.design-front-grid {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+
+.design-front {
+  background: var(--bg);
+  border: 0;
+  border-right: 3px solid var(--yellow);
+  border-bottom: 3px solid var(--yellow);
+  border-radius: 4px;
+  padding: 16px;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 160px;
+  margin: 0;
+  color: var(--navy);
+}
+
+.front-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dash-design .front-heading h3 {
+  font: 900 22px Archivo,Arial,sans-serif;
+  text-transform: uppercase;
+  color: var(--navy);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.front-heading p {
+  font: 700 15px Archivo,Arial,sans-serif;
+  margin: 0;
+  color: var(--navy);
+}
+
+.front-heading progress {
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--light);
+}
+
+.front-heading progress::-webkit-progress-bar {
+  background: var(--light);
+}
+
+.front-heading progress::-webkit-progress-value {
+  background: var(--yellow);
+  border-radius: 4px;
+}
+
+.front-heading progress::-moz-progress-bar {
+  background: var(--yellow);
+}
+
+.front-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.front-actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 1px solid var(--navy);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--navy);
+  font: 900 12px Archivo,Arial,sans-serif;
+  box-shadow: none;
+}
+
+.front-actions button:last-child {
+  background: var(--navy);
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.design-front.expanded {
+  gap: 8px;
+}
+
+.expanded .front-heading {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 4px;
+}
+
+.expanded .front-actions button:first-child {
+  background: var(--yellow);
+}
+
+.design-front.front-red {
+  background: var(--front-red);
+}
+
+.front-red .front-actions button:last-child {
+  background: transparent;
+}
+
+.design-linked {
+  display: grid;
+  gap: 22px;
+  padding: 20px 4px;
+  min-width: 0;
+}
+
+.task-design {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  padding: 16px;
+  background: var(--navy);
+  color: var(--yellow);
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 6px 6px 0 var(--yellow);
+  font-family: Archivo,Arial,sans-serif;
+  margin: 0;
+}
+
+.task-design>span:first-child {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.task-design strong {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.task-design small {
+  color: inherit;
+}
+
+.task-arrow {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--yellow);
+  border-radius: 7px;
+  width: 46px;
+  height: 42px;
+  flex: none;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.task-design.task-red {
+  background: var(--task-red);
+  border: 1px solid var(--yellow);
+  border-right-width: 4px;
+  border-bottom-width: 4px;
+  box-shadow: none;
+}
+
+.design-my .task-design {
+  margin-bottom: 16px;
+}
+
+.budget-grid17 {
+  align-items: start;
+}
+
+.budget-card17 {
+  border: 0;
+  border-left: 3px solid var(--yellow);
+  border-bottom: 3px solid var(--yellow);
+  border-radius: 4px;
+  box-shadow: none;
+  background: var(--card);
+}
+
+.budget-card17 summary strong {
+  font: 900 19px Archivo,Arial,sans-serif;
+  color: var(--blue);
+  text-transform: uppercase;
+}
+
+.budget-body17 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 16px 16px;
+}
+
+.budget-body17 p {
+  margin: 0;
+}
+
+.budget-photo {
+  height: 128px;
+  border-radius: 6px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  overflow: hidden;
+}
+
+.budget-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.budget-body17 .budget-quote {
+  width: 100%;
+  border: 1px solid var(--yellow);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: none;
+  background: var(--card);
+}
+
+.budget-body17 button {
+  font: 900 12px Archivo,Arial,sans-serif;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+@media(max-width:1250px) {
+  .design-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .design-my {
+    display: grid;
+    justify-items: start;
+  }
+}
+
+@media(max-width:800px) {
+  .design-front-grid {
+    grid-template-columns: minmax(0,320px);
+  }
+}
+
+/* =====================================================================
+   SIGA HUB — padronização final de tokens, tipografia e responsividade
+   ===================================================================== */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: clamp(26px, 3vw, 36px);
+  --control-height: 44px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --sidebar-width: 248px;
+  --sidebar-rail: 64px;
+}
+
+body {
+  font-family: var(--body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--title);
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: var(--text-3xl);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  font-size: var(--text-lg);
+}
+
+h4 {
+  font-size: var(--text-base);
+}
+
+small {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+button, input, select, textarea {
+  font-family: var(--body);
+  font-size: var(--text-sm);
+  min-height: var(--control-height);
+}
+
+button {
+  line-height: 1.25;
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.shell {
+  --rail: var(--sidebar-rail);
+  --expanded: var(--sidebar-width);
+}
+
+main {
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 36px);
+}
+
+section, article, .design-front, .budget-card17, .kanban24-card {
+  min-width: 0;
+}
+
+.dash16-count h2 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.design-front-grid {
+  grid-template-columns: repeat(2, minmax(0, 320px));
+}
+
+.design-front {
+  width: 100%;
+}
+
+.front-actions button {
+  height: auto;
+  min-height: var(--control-height);
+  font-size: var(--text-xs);
+}
+
+.task-design {
+  width: 100%;
+  max-width: 304px;
+  min-height: 68px;
+}
+
+.task-design strong {
+  font-size: var(--text-sm);
+}
+
+.task-design small {
+  font-size: var(--text-xs);
+}
+
+.budget-grid17 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 263px), 1fr));
+}
+
+.budget-card17 {
+  width: 100%;
+  max-width: none;
+}
+
+.budget-photo {
+  width: 100%;
+  max-width: 236px;
+}
+
+.budget-body17 {
+  font-size: var(--text-sm);
+}
+
+.budget-body17 button {
+  font-size: var(--text-xs);
+}
+
+.kanban24-card h3 {
+  font-size: var(--text-lg);
+}
+
+.kanban24-card p, .tablewrap {
+  font-size: var(--text-sm);
+}
+
+.kanban24, .kanban, .kanban-board {
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+}
+
+@media (max-width: 900px) {
+  .kanban24, .kanban, .kanban-board {
+    grid-template-columns: 1fr;
+    overflow-x: visible;
+  }
+
+  .design-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
+  .design-front-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .shell main {
+    padding: var(--space-3);
+  }
+
+  .dash16-panels, .dashboard-panels, .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .budget-grid17 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .front-actions {
     flex-wrap: wrap;
   }
 
