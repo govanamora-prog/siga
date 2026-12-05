@@ -2330,3 +2330,13 @@ section, article, .design-front, .budget-card17, .kanban24-card {
 .figma-dashboard .design-my>button:not(.task-design){width:100%;background:#ffc801;color:#011e63;border:0;border-radius:0;font-weight:900}
 @media(max-width:1000px){.figma-dashboard .figma-columns{grid-template-columns:repeat(2,minmax(0,1fr))}.figma-dashboard .figma-columns>.design-my,.figma-dashboard .figma-columns>.design-fronts{min-height:0}}
 @media(max-width:700px){.figma-dashboard .figma-columns{grid-template-columns:minmax(0,1fr)}.figma-dashboard .dash16-count{min-width:0}.figma-dashboard .figma-middle>.figma-events{min-height:0}}
+/* Bold: ajustes de fluxo e legibilidade */
+.figma-shell.figma-dashboard { background: var(--bg); }
+.figma-dashboard .figma-columns { align-items: start; }
+.figma-dashboard .design-front .front-heading p { margin: 12px 0 0; }
+.figma-dashboard .design-front .front-actions { gap: 8px; }
+.figma-dashboard .figma-events > p { color: #fff9f3; }
+.figma-dashboard .figma-columns .design-front { min-height: 144px; }
+.figma-dashboard .figma-columns .task-design { overflow-wrap: anywhere; }
+.figma-dashboard .figma-middle > .figma-calendar { min-width: 0; }
+@media (max-width: 1000px) { .figma-dashboard .figma-header { margin-bottom: 20px; } }
