@@ -930,15 +930,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .kanban24-column > h2, .kanban-column > h2, .kanban-column > h3 { color: inherit; }
 .kanban24-card, .kanban-column .task-card { flex: 0 0 auto; min-width: 0; background: #FFFDFA; color: #171717; box-shadow: 6px 6px 0 #000; }
 
-/* v0.25 — Frentes de produção conforme referência */
-.dash16-fronts > details { background:#fff; padding:20px 16px; }
-.dash16-fronts > details > summary h3 { color:#011E63; text-transform:uppercase; font-size:clamp(20px,2vw,30px); font-weight:900; margin:0 8px 18px; }
-.dash16-fronts > details > summary progress { appearance:none; -webkit-appearance:none; border:0; width:100%; height:8px; background:#011E63; border-radius:999px; overflow:hidden; margin:0 0 12px; }
+/* v0.26 — somente aparência das frentes, dimensões anteriores preservadas */
+.dash16-fronts > details { background:#fff; }
+.dash16-fronts > details > summary h3 { color:#011E63; text-transform:uppercase; }
+.dash16-fronts > details > summary progress { appearance:none; -webkit-appearance:none; border:0; background:#011E63; border-radius:999px; overflow:hidden; }
 .dash16-fronts progress::-webkit-progress-bar { background:#011E63; border-radius:999px; }
 .dash16-fronts progress::-webkit-progress-value { background:#FFC801; border-radius:999px; }
 .dash16-fronts progress::-moz-progress-bar { background:#FFC801; border-radius:999px; }
-.dash16-fronts > details > summary small { display:block; text-align:right; color:#011E63; font-size:16px; font-weight:700; }
-.dash16-fronts .front-linked-tasks { display:grid; gap:0; margin-top:26px; padding:0; }
-.dash16-fronts .front-linked-task { background:transparent; border:0; border-bottom:2px solid #FFC801; border-radius:0; box-shadow:none; padding:18px 8px; margin:0; }
-.dash16-fronts .front-linked-task h4 { color:#011E63; font-size:clamp(16px,1.5vw,22px); font-weight:900; text-transform:none; margin:0 0 4px; }
-.dash16-fronts .front-linked-task p { color:#8A6F60; font-size:14px; margin:0; }
+.dash16-fronts > details > summary small { display:block; text-align:right; color:#011E63; }
+.dash16-fronts .front-linked-task { background:transparent; border-bottom:2px solid #FFC801; box-shadow:none; }
+.dash16-fronts .front-linked-task h4 { color:#011E63; text-transform:none; }
+.dash16-fronts .front-linked-task p { color:#8A6F60; }
