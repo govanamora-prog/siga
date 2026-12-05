@@ -2184,3 +2184,67 @@ section, article, .design-front, .budget-card17, .kanban24-card {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
   }
 }
+
+/* Formulários Item e Tarefa — referência 05/12 */
+:root {
+  --editor-blue: #004B99;
+  --editor-line: #D4D4D4;
+  --editor-radius: 10px;
+  --editor-field: 44px;
+}
+:is(.editor, .task-editor, .item-editor, .siga-form-card, .budget-inline-editor) {
+  width: 100%; max-width: 480px; min-width: 0;
+  background: #fff; color: var(--ink); border: 1px solid var(--editor-line);
+  border-radius: var(--editor-radius); padding: 24px; box-shadow: 0 4px 12px #00000012;
+  font-family: var(--body); overflow: hidden;
+}
+:is(.editor, .task-editor, .item-editor, .siga-form-card) > :is(h1,h2,header,.form-header) {
+  margin: -24px -24px 24px; padding: 16px 24px; background: var(--editor-blue);
+  color: white; border: 0; font: 900 26px/1.2 Archivo,Arial,sans-serif; text-transform: uppercase;
+}
+:is(.editor, .task-editor, .item-editor, .siga-form-card) > header :is(h1,h2,h3,strong) { color: white; margin: 0; }
+:is(.editor, .task-editor, .item-editor, .siga-form-card, .budget-inline-editor) form { display: grid; gap: 18px; min-width: 0; }
+:is(.editor, .task-editor, .item-editor, .siga-form-card, .budget-inline-editor) label { font: 400 16px/1.4 Archivo,Arial,sans-serif; gap: 8px; min-width: 0; }
+:is(.editor, .task-editor, .item-editor, .siga-form-card, .budget-inline-editor) :is(input:not([type=radio]):not([type=checkbox]),select,textarea) {
+  width: 100%; min-width: 0; min-height: var(--editor-field); padding: 10px 14px;
+  border: 1px solid var(--editor-line); border-radius: 9px; background: white; color: var(--ink); font: 400 16px/1.4 Archivo,Arial,sans-serif;
+}
+:is(.editor, .task-editor, .item-editor, .siga-form-card) textarea { min-height: 88px; resize: vertical; }
+:is(.editor, .task-editor, .item-editor, .siga-form-card) :is(.form-row,.form-grid,.field-row,.two-columns) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+:is(.editor, .item-editor, .siga-form-card, .budget-inline-editor, .budget-body17) .size-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px 8px; }
+:is(.editor, .item-editor, .siga-form-card, .budget-inline-editor, .budget-body17) .size-grid label { text-align: center; font-size: 14px; }
+:is(.editor, .item-editor, .siga-form-card, .budget-inline-editor, .budget-body17) .size-grid input { width: 100%; min-width: 0; min-height: 34px; padding: 4px; text-align: center; border: 1px solid #777; border-radius: 5px; }
+:is(.item-editor,.siga-form-card,.budget-body17) :is(.budget-photo,.photo20-empty,.photo20 img,.item-photo img) { width: 100%; height: auto; aspect-ratio: 7/4; object-fit: contain; background: #eee; border-radius: 4px; }
+:is(.item-editor,.siga-form-card,.budget-body17) details { margin: 12px 0; border: 0; box-shadow: none; background: white; }
+:is(.item-editor,.siga-form-card,.budget-body17) details > summary { padding: 12px 0; border-bottom: 1px solid var(--navy); color: var(--navy); font-weight: 700; font-size: 17px; cursor: pointer; }
+:is(.editor,.task-editor,.item-editor,.siga-form-card,.budget-inline-editor) :is(.toolbar,.form-actions,.editor-actions) { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0 0; }
+:is(.editor,.task-editor,.item-editor,.siga-form-card,.budget-inline-editor) :is(button[type=submit],.save-button,.btn-save) { background: var(--yellow); color: var(--navy); border: 1px solid var(--navy); border-radius: 7px; min-height: 44px; flex: 1; }
+:is(.editor,.task-editor,.item-editor,.siga-form-card,.budget-inline-editor) :is(.danger,.delete-button,.btn-delete) { background: #B51D00; color: var(--yellow); border: 1px solid var(--yellow); border-radius: 7px; min-height: 44px; margin: 0; flex: 1; }
+:is(.item-editor,.siga-form-card,.budget-body17) .icon-actions { display: flex; justify-content: space-between; gap: 12px; }
+:is(.item-editor,.siga-form-card,.budget-body17) .icon-actions button { background: transparent; color: var(--ink); min-width: 44px; min-height: 44px; box-shadow: none; }
+:is(.item-editor,.siga-form-card,.budget-body17) .icon-actions svg { width: 28px; height: 28px; }
+@media (max-width: 420px) {
+  :is(.editor,.task-editor,.item-editor,.siga-form-card) { padding: 16px; }
+  :is(.editor,.task-editor,.item-editor,.siga-form-card) > :is(h1,h2,header,.form-header) { margin: -16px -16px 16px; padding: 14px 16px; font-size: 22px; }
+  :is(.editor,.task-editor,.item-editor,.siga-form-card) :is(.form-row,.form-grid,.field-row,.two-columns) { grid-template-columns: 1fr; }
+  :is(.editor,.item-editor,.siga-form-card,.budget-inline-editor,.budget-body17) .size-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+/* Formulários integrados — referência 05/12 */
+.task-editor form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.task-editor form > label {grid-column:1/-1;}
+.task-editor form > :is(.field-status,.field-priority,.field-due_date,.field-responsible_id){grid-column:auto;}
+.task-editor form > .toolbar {grid-column:1/-1;}
+.budget-grid17 {grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));}
+.budget-card17.item-editor {width:100%;max-width:480px;padding:0;border:1px solid #d4d4d4;box-shadow:0 4px 12px #00000012;}
+.budget-card17.item-editor > summary {background:#004B99;color:#fff;padding:18px 20px;}
+.budget-card17.item-editor > summary strong,.budget-card17.item-editor > summary small {color:#fff;}
+.budget-card17.item-editor > summary::after {color:#fff;}
+.budget-card17 .budget-body17 {padding:20px;gap:16px;font-size:14px;}
+.budget-card17 .item-subsection {width:100%;margin:0;}
+.budget-card17 .item-subsection > summary {font-size:17px;color:var(--navy);padding:12px 0;margin-bottom:12px;}
+.budget-card17 .budget-model {width:100%;margin:12px 0;}
+.budget-card17 .budget-inline-editor {padding:12px;box-shadow:none;}
+.budget-card17 .budget-inline-editor > h2 {margin:0 0 12px;padding:0;background:transparent;color:var(--navy);font-size:18px;}
+.budget-card17 .quote-choice {display:flex;align-items:center;gap:8px;font-size:12px;}
+.budget-card17 .quote-choice input {width:auto;min-height:0;accent-color:var(--navy);}
+@media(max-width:420px){.task-editor form{grid-template-columns:1fr;}.budget-card17 .budget-body17{padding:14px;}}
