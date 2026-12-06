@@ -50,3 +50,33 @@
 .kanban24-card h3{font:400 16px/20px 'Archivo Black',Archivo,sans-serif;margin:0 0 8px}
 .kanban24-meta{color:#004B99;font:400 12px/16px Archivo,sans-serif}
 .kanban24-actions button{background:#fff;color:#011E63;border:2px solid #FFC801;border-radius:8px}
+
+/* Dimension reconciliation — desktop references */
+@media(min-width:761px){
+.shell{grid-template-columns:230px minmax(0,1fr);gap:10px}
+.shell>aside{box-sizing:border-box;width:230px;min-width:230px;height:100dvh;min-height:0;padding:10px;align-items:center;overflow-y:auto}
+.shell>aside .brand{width:208px;max-width:100%;height:220px;min-height:220px;flex-shrink:0}
+.shell>aside .brand img{width:192px;max-width:100%;height:156px;object-fit:contain}
+.shell nav{width:208px;max-width:100%;flex-shrink:0;gap:10px}
+.shell nav button{box-sizing:border-box;width:100%;height:40px;min-height:40px;padding:12px;border-radius:8px}
+.shell>aside>button:last-child{flex-shrink:0;width:144px;height:50px;margin-top:auto}
+}
+.figma-columns{gap:10px;padding:10px;align-items:start}
+.design-fronts,.design-my,.figma-events{box-sizing:border-box;min-width:0;padding:10px;width:100%;max-width:400px}
+.design-front-grid{gap:16px;justify-items:stretch}
+.design-fronts .design-front,.design-fronts .design-front.expanded{box-sizing:border-box;width:100%;max-width:380px;margin-inline:auto}
+.design-fronts .design-front{min-height:171px}
+.design-fronts .design-front.expanded{min-height:383px}
+.design-my .task-design{box-sizing:border-box;width:100%;max-width:360px;min-height:95px;margin-inline:auto}
+.event-card-new{box-sizing:border-box;width:100%;max-width:360px;min-height:71px;margin:8px auto 16px}
+.figma-calendar{box-sizing:border-box;width:100%;max-width:380px;min-height:367px}
+.kanban24{gap:29px;grid-template-columns:repeat(3,minmax(0,370px));justify-content:center}
+.kanban24-column{box-sizing:border-box;width:100%;min-height:625px;padding:10px 20px;border:3px solid #CF0308;box-shadow:inset 1px 1px 10px #CF0308}
+.kanban24-column.em_andamento{border-color:#FFC801;box-shadow:inset 1px 1px 10px #FFCC00}
+.kanban24-column.concluido{border-color:#011E63;box-shadow:inset 1px 1px 10px #011E63}
+.kanban24-column>h2{box-sizing:border-box;width:100%;max-width:280px;min-height:56px;margin:0 auto 16px;display:grid;place-items:center}
+.kanban24-card{box-sizing:border-box;width:100%;min-width:0}
+.tasks-toolbar>button:first-child:not(.secondary){border:3px solid #FFCC00;border-radius:12px}
+.tasks-toolbar>input,.tasks-toolbar>select{border-color:#173D83}
+@media(max-width:1100px){.kanban24{grid-template-columns:repeat(2,minmax(0,370px));gap:10px}}
+@media(max-width:760px){.kanban24{grid-template-columns:minmax(0,1fr)}.kanban24-column{min-height:0}.shell>aside{min-height:0}}
