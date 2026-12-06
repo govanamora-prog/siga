@@ -2340,3 +2340,31 @@ section, article, .design-front, .budget-card17, .kanban24-card {
 .figma-dashboard .figma-columns .task-design { overflow-wrap: anywhere; }
 .figma-dashboard .figma-middle > .figma-calendar { min-width: 0; }
 @media (max-width: 1000px) { .figma-dashboard .figma-header { margin-bottom: 20px; } }
+
+
+/* SIGA HUB — tokens e layout compartilhados */
+:root{--bg:#FFF9F3;--card:#FFFDFA;--red:#E03200;--blue:#004B99;--yellow:#FFCC00;--ink:#2A1A14;--border:#E6D3C3;--title:Archivo,Arial,sans-serif;--body:Archivo,Arial,sans-serif}
+body{margin:0;background:var(--bg);font-family:var(--body)}
+.figma-shell{grid-template-columns:248px minmax(0,1fr)!important;padding:0;gap:0;background:var(--bg)}
+.figma-shell>aside{width:248px;top:0;height:100dvh;padding:24px 16px;background:var(--blue);border-radius:0}
+.figma-shell>aside>small,.figma-shell>aside nav button{color:var(--card)}
+.figma-shell>aside nav button{font-weight:900;text-align:left;border-radius:8px}
+.figma-shell>aside nav button.active{background:var(--yellow);color:var(--ink)}
+.figma-shell>main{padding:28px 31px;min-width:0}
+.figma-shell .figma-header h1{font-family:var(--title);font-weight:900;color:var(--blue)}
+.figma-dashboard .figma-columns{gap:24px}
+.figma-dashboard .figma-columns>.design-fronts,.figma-dashboard .figma-columns>.design-my{min-height:0;border-radius:12px}
+.figma-dashboard .figma-columns>.design-fronts{background:var(--blue)}
+.figma-dashboard .design-fronts>h2,.figma-dashboard .design-fronts>.bold-sub{color:var(--card)}
+.figma-dashboard .figma-columns .design-front-grid{gap:24px}
+.figma-dashboard .figma-columns :is(.design-front,.task-design,.event-card-new){border-radius:8px}
+.figma-dashboard .design-front .front-actions{justify-content:flex-start;flex-wrap:wrap}
+.figma-dashboard .figma-middle>.figma-events{min-height:0;border-radius:12px}
+.figma-dashboard .dash16-count{border-radius:12px}
+.figma-shell button:focus-visible,.figma-shell input:focus-visible,.figma-shell select:focus-visible,.figma-shell textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.figma-shell .editor{background:var(--bg);border:3px solid var(--border);border-radius:12px}
+.figma-shell .task-editor{width:100%;max-width:510px}
+.figma-shell .task-editor h2{font-weight:900;color:#B51D00;text-transform:uppercase}
+.figma-shell .toolbar{justify-content:flex-start}
+@media(max-width:1100px){.figma-dashboard .figma-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.figma-shell{grid-template-columns:minmax(0,1fr)!important}.figma-shell>aside{position:static;width:100%;height:auto;padding:16px}.figma-shell>aside nav{display:flex;overflow:auto}.figma-shell>aside nav button{white-space:nowrap}.figma-shell>main{padding:18px}.figma-dashboard .figma-columns{grid-template-columns:minmax(0,1fr)}}
