@@ -291,10 +291,14 @@ export default function Budgets({
     }
   }
   async function archive(table: string, id: string) {
-    if (!window.confirm("Excluir este registro?")) return;
+    const isItem = table === "budget_items";
+    const name = items.find(i => i.id === id)?.name;
+    if (!window.confirm(isItem
+      ? `Excluir “${name}” do orçamento? As cotações, inclusive a aprovada, os modelos e tamanhos serão arquivados junto com o item.`
+      : "Excluir este registro?")) return;
     B(true);
     try {
-      const r = await db
+      const r = isItem ? await db.rpc("archive_budget_item_with_quotes", {p_item_id:id}) : await db
         .from(table)
         .update({ archived_at: new Date().toISOString() })
         .eq("id", id);
@@ -303,6 +307,7 @@ export default function Budgets({
       await load();
     } catch (e: any) {
       E(e.message);
+      if(isItem) window.alert(e.message);
     } finally {
       B(false);
     }
@@ -843,6 +848,13 @@ export default function Budgets({
               <b>{value === null ? "A definir" : money(value)}</b>
             </summary>
             <div className="inside">
+              <button
+                className="danger"
+                disabled={busy}
+                onClick={() => void archive("budget_items", i.id)}
+              >
+                Excluir item
+              </button>
               {tasks.length > 0 && (
                 <section>
                   <h3>Tarefas vinculadas</h3>
@@ -1077,13 +1089,7 @@ export default function Budgets({
               {item === i.id &&
                 ["quantity", "edit-item"].includes(mode) &&
                 editor()}
-              <button
-                className="danger"
-                disabled={busy}
-                onClick={() => void archive("budget_items", i.id)}
-              >
-                Excluir item
-              </button>
+              
             </div>
           </details>
         );
