@@ -838,6 +838,11 @@ export default function Budgets({
               )}
               <span style={{ flex: "1 1 200px", minWidth: 0 }}>
                 <strong>{i.name}</strong>
+                {ms.length > 0 && (
+                  <span style={{ display: "block", margin: "4px 0", fontWeight: 600, overflowWrap: "anywhere" }}>
+                    {ms.length === 1 ? "Modelo" : "Modelos"} · {ms.map(m => m.name?.trim() || "Sem nome").join(" · ")}
+                  </span>
+                )}
                 {category} · {i.quantity ?? "—"} {i.unit || "un."} · {qs.length}{" "}
                 {qs.length === 1 ? "cotação" : "cotações"}
               </span>
