@@ -216,6 +216,8 @@ export default function Budgets({
           name: v("name"),
           specification: v("description") || null,
           sizes: grade,
+          color: v("color") || null,
+          unit_price: v("modelPrice") !== "" ? Number(v("modelPrice")) : null,
           ...files,
         };
         if (model) {
@@ -234,7 +236,10 @@ export default function Budgets({
         const payload = {
           budget_item_id: item,
           supplier_id: v("supplier"),
-          unit_price: Number(v("price")),
+          unit_price: Number(v("price") || v("price-" + models[0]?.id)),
+          model_prices: Object.fromEntries(
+            models.map((m) => [m.id, Number(v("price-" + m.id))]),
+          ),
           shipping_cost: Number(v("shipping") || 0),
           description: v("description") || null,
           delivery_date: v("delivery") || null,
@@ -292,22 +297,29 @@ export default function Budgets({
   }
   async function archive(table: string, id: string) {
     const isItem = table === "budget_items";
-    const name = items.find(i => i.id === id)?.name;
-    if (!window.confirm(isItem
-      ? `Excluir “${name}” do orçamento? As cotações, inclusive a aprovada, os modelos e tamanhos serão arquivados junto com o item.`
-      : "Excluir este registro?")) return;
+    const name = items.find((i) => i.id === id)?.name;
+    if (
+      !window.confirm(
+        isItem
+          ? `Excluir “${name}” do orçamento? As cotações, inclusive a aprovada, os modelos e tamanhos serão arquivados junto com o item.`
+          : "Excluir este registro?",
+      )
+    )
+      return;
     B(true);
     try {
-      const r = isItem ? await db.rpc("archive_budget_item_with_quotes", {p_item_id:id}) : await db
-        .from(table)
-        .update({ archived_at: new Date().toISOString() })
-        .eq("id", id);
+      const r = isItem
+        ? await db.rpc("archive_budget_item_with_quotes", { p_item_id: id })
+        : await db
+            .from(table)
+            .update({ archived_at: new Date().toISOString() })
+            .eq("id", id);
       if (r.error) throw r.error;
       M("");
       await load();
     } catch (e: any) {
       E(e.message);
-      if(isItem) window.alert(e.message);
+      if (isItem) window.alert(e.message);
     } finally {
       B(false);
     }
@@ -424,6 +436,28 @@ export default function Budgets({
             </>
           )}
           {mode === "model" && (
+            <label>
+              Cor
+              <input
+                name="color"
+                placeholder="Ex.: Azul-marinho"
+                defaultValue={model?.color || ""}
+              />
+            </label>
+          )}
+          {mode === "model" && (
+            <label>
+              Preço unitário estimado (R$)
+              <input
+                name="modelPrice"
+                type="number"
+                min="0"
+                step="0.01"
+                defaultValue={model?.unit_price ?? ""}
+              />
+            </label>
+          )}{" "}
+          {mode === "model" && (
             <div className="size-grid">
               {sizes.map((s) => (
                 <label key={s}>
@@ -456,17 +490,41 @@ export default function Budgets({
                   ))}
                 </select>
               </label>
-              <label>
-                Valor unitário
-                <input
-                  name="price"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  required
-                  defaultValue={quote?.unit_price ?? ""}
-                />
-              </label>
+              {models.length ? (
+                models.map((m) => (
+                  <label key={m.id}>
+                    {m.name}
+                    {m.color ? " · " + m.color : ""} · preço unitário (R$)
+                    <input
+                      name={"price-" + m.id}
+                      type="number"
+                      required
+                      min="0"
+                      step="0.01"
+                      defaultValue={
+                        quote?.model_prices?.[m.id] ??
+                        (Object.keys(quote?.model_prices || {}).length
+                          ? null
+                          : quote?.unit_price) ??
+                        m.unit_price ??
+                        ""
+                      }
+                    />
+                  </label>
+                ))
+              ) : (
+                <label>
+                  Valor unitário
+                  <input
+                    name="price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    defaultValue={quote?.unit_price ?? ""}
+                  />
+                </label>
+              )}
               <label>
                 Frete
                 <input
@@ -538,8 +596,49 @@ export default function Budgets({
   }, [mode, item]);
   const vendor = (q: Row) =>
     data.suppliers?.find((s) => s.id === q.supplier_id)?.name || "—";
-  const amount = (i: Row, q: Row) =>
-    Number(i.quantity) * Number(q.unit_price) + Number(q.shipping_cost || 0);
+  const listModels = (i: Row) =>
+    (data.budget_item_models || []).filter((m) => m.budget_item_id === i.id);
+  const units = (m: Row) =>
+    Object.values(m.sizes || {}).reduce<number>((n, x) => n + Number(x), 0);
+  const rate = (m: Row, q?: Row | null): number | null =>
+    q
+      ? (q.model_prices?.[m.id] ??
+        (Object.keys(q.model_prices || {}).length ? null : q.unit_price))
+      : (m.unit_price ?? null);
+  const qty = (i: Row) => {
+    const ms = listModels(i);
+    return ms.length
+      ? ms.reduce((n, m) => n + units(m), 0) || null
+      : i.quantity;
+  };
+  const amount = (i: Row, q?: Row | null) => {
+    const ms = listModels(i);
+    return (
+      (ms.length
+        ? ms.reduce((n, m) => n + units(m) * Number(rate(m, q)), 0)
+        : Number(i.quantity) * Number(q?.unit_price)) +
+      Number(q?.shipping_cost || 0)
+    );
+  };
+  const subtotal = (m: Row, q?: Row | null) =>
+    units(m) && rate(m, q) != null
+      ? money(units(m) * Number(rate(m, q)))
+      : "A definir";
+  const modelLine = (m: Row, q?: Row | null) => (
+    <span
+      key={m.id}
+      style={{ display: "block", margin: "5px 0", overflowWrap: "anywhere" }}
+    >
+      <b>
+        {m.name}
+        {m.color ? " · " + m.color : ""}
+      </b>{" "}
+      · {units(m) || "—"} un. ×{" "}
+      {rate(m, q) == null ? "A cotar" : money(Number(rate(m, q)))} ·{" "}
+      <b>{subtotal(m, q)}</b>
+    </span>
+  );
+
   const rows = items.map((i) => {
     const qs = (data.quotes || [])
       .filter((q) => q.budget_item_id === i.id && q.unit_price != null)
@@ -562,7 +661,11 @@ export default function Budgets({
       tasks,
       owners,
       state,
-      value: best && i.quantity != null ? amount(i, best) : null,
+      value:
+        qty(i) != null &&
+        (best || listModels(i).some((m) => units(m) && m.unit_price != null))
+          ? amount(i, best)
+          : null,
     };
   });
   const visible = rows.filter(
@@ -570,7 +673,13 @@ export default function Budgets({
       (!status || r.state === status) &&
       (!owner || r.owners.includes(owner)) &&
       (!supplier || r.qs.some((q) => q.supplier_id === supplier)) &&
-      [r.i.name, r.i.description, r.category, ...r.qs.map(vendor)]
+      [
+        r.i.name,
+        r.i.description,
+        r.category,
+        ...listModels(r.i).flatMap((m) => [m.name, m.color]),
+        ...r.qs.map(vendor),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
@@ -587,32 +696,52 @@ export default function Budgets({
       [
         "Categoria",
         "Produto",
+        "Modelo",
+        "Cor",
+        "Grade",
         "Quantidade",
         "Status",
         "Fornecedor",
         "Unitário",
-        "Frete",
-        "Total",
+        "Subtotal",
+        "Frete (uma vez)",
+        "Total do item",
         "Entrega",
         "Aprovada",
       ],
       ...visible.flatMap(({ i, category, qs, state, approved }) =>
-        (qs.length ? qs : [null]).map((q) => [
-          category,
-          i.name,
-          i.quantity,
-          state,
-          q ? vendor(q) : "",
-          q?.unit_price,
-          q?.shipping_cost,
-          q && i.quantity != null
-            ? amount(i, q).toFixed(2).replace(".", ",")
-            : "",
-          q?.delivery_date,
-          q && q === approved ? "Sim" : "Não",
-        ]),
+        (qs.length ? qs : [null]).flatMap((q) => {
+          const ms = listModels(i);
+          return (ms.length ? ms : [null]).map((m, index) => {
+            const n = m ? units(m) : i.quantity,
+              p = m ? rate(m, q) : q?.unit_price;
+            return [
+              category,
+              i.name,
+              m?.name,
+              m?.color,
+              m
+                ? Object.entries(m.sizes || {})
+                    .map(([k, v]) => k + " " + v)
+                    .join(" / ")
+                : "",
+              n,
+              state,
+              q ? vendor(q) : "",
+              p,
+              n && p != null ? money(n * p) : "",
+              index ? "" : q?.shipping_cost,
+              index || !qty(i) || (!q && !ms.some((x) => x.unit_price != null))
+                ? ""
+                : money(amount(i, q)),
+              q?.delivery_date,
+              q && q === approved ? "Sim" : "Não",
+            ];
+          });
+        }),
       ),
     ];
+
     const csv = cells
       .map((row) =>
         row
@@ -736,8 +865,13 @@ export default function Budgets({
         <small>
           Estimativa com frete pela cotação aprovada ou pela mais barata.
           Economia sobre a maior proposta de cada item aprovado.{" "}
-          {visible.some((r) => r.value === null) &&
-            "Totais parciais. Faltam quantidades ou cotações."}
+          {visible.some(
+            (r) =>
+              r.value === null ||
+              listModels(r.i).some(
+                (m) => !units(m) || rate(m, r.approved || r.qs[0]) == null,
+              ),
+          ) && "Totais parciais. Faltam grades, preços ou cotações."}
         </small>
       </p>
       <div className="controls">
@@ -823,7 +957,7 @@ export default function Budgets({
         return (
           <details key={i.id} id={"orc-" + i.id} className="product">
             <summary>
-              {src && (
+              {!ms.length && src && (
                 <img
                   width="56"
                   height="56"
@@ -836,14 +970,93 @@ export default function Budgets({
                   alt=""
                 />
               )}
-              <span style={{ flex: "1 1 200px", minWidth: 0 }}>
+              <span
+                style={{
+                  flex: ms.length ? "1 1 100%" : "1 1 200px",
+                  minWidth: 0,
+                }}
+              >
                 <strong>{i.name}</strong>
                 {ms.length > 0 && (
-                  <span style={{ display: "block", margin: "4px 0", fontWeight: 600, overflowWrap: "anywhere" }}>
-                    {ms.length === 1 ? "Modelo" : "Modelos"} · {ms.map(m => m.name?.trim() || "Sem nome").join(" · ")}
+                  <span
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns:
+                        "repeat(auto-fit,minmax(min(100%,155px),1fr))",
+                      gap: 10,
+                      margin: "10px 0",
+                    }}
+                  >
+                    {ms.map((m) => (
+                      <span
+                        key={m.id}
+                        style={{
+                          padding: 9,
+                          borderRadius: 10,
+                          background: "#FFFDFA",
+                          color: "#2A1A14",
+                          fontSize: 14,
+                          overflowWrap: "anywhere",
+                          lineHeight: 1.45,
+                        }}
+                      >
+                        {links[m.photo_path] ? (
+                          <img
+                            src={links[m.photo_path]}
+                            alt={[m.name, m.color].filter(Boolean).join(" · ")}
+                            style={{
+                              width: "100%",
+                              height: 125,
+                              display: "block",
+                              objectFit: "contain",
+                              borderRadius: 6,
+                            }}
+                          />
+                        ) : (
+                          <span
+                            style={{
+                              height: 125,
+                              display: "grid",
+                              placeItems: "center",
+                              background: "#FFF9F3",
+                              color: "#755647",
+                            }}
+                          >
+                            Sem foto
+                          </span>
+                        )}
+                        <b
+                          style={{
+                            display: "block",
+                            fontSize: 16,
+                            color: "#004B99",
+                            marginTop: 6,
+                          }}
+                        >
+                          {m.name}
+                        </b>
+                        <span style={{ display: "block" }}>
+                          {m.color || "Cor a definir"}
+                        </span>
+                        <span style={{ display: "block" }}>
+                          {Object.entries(m.sizes || {})
+                            .map(
+                              ([s, n]) => (s === "UNICO" ? "U" : s) + ": " + n,
+                            )
+                            .join(" · ") || "Grade a definir"}
+                        </span>
+                        <span style={{ display: "block", marginTop: 5 }}>
+                          {units(m) || "—"} un. ×{" "}
+                          {rate(m, approved || qs[0]) == null
+                            ? "A cotar"
+                            : money(Number(rate(m, approved || qs[0])))}
+                        </span>
+                        <b>Total · {subtotal(m, approved || qs[0])}</b>
+                      </span>
+                    ))}
                   </span>
                 )}
-                {category} · {i.quantity ?? "—"} {i.unit || "un."} · {qs.length}{" "}
+                {category} · {qty(i) ?? "—"} {i.unit || "un."} · {qs.length}{" "}
                 {qs.length === 1 ? "cotação" : "cotações"}
               </span>
               <span>
@@ -877,32 +1090,21 @@ export default function Budgets({
                   "Foto do produto"
                 )}
               </div>
-              <p>Quantidade: {i.quantity ?? "—"}</p>
-              <p>
-                <strong>
-                  Total do item:{" "}
-                  {i.quantity != null && qs.length
-                    ? money(
-                        qs.find((q) => q.id === chosen[i.id])
-                          ? Number(
-                              qs.find((q) => q.id === chosen[i.id])!.unit_price,
-                            ) *
-                              Number(i.quantity) +
-                              Number(
-                                qs.find((q) => q.id === chosen[i.id])!
-                                  .shipping_cost || 0,
-                              )
-                          : Math.min(
-                              ...qs.map(
-                                (q) =>
-                                  Number(q.unit_price) * Number(i.quantity) +
-                                  Number(q.shipping_cost || 0),
-                              ),
-                            ),
-                      )
-                    : "—"}
-                </strong>
-              </p>
+              <p>Quantidade: {qty(i) ?? "A definir"}</p>
+              {ms.length > 0 && i.quantity != null && qty(i) !== i.quantity && (
+                <p>
+                  Quantidade de referência: {i.quantity}. Confira as grades.
+                </p>
+              )}
+              {ms.some(
+                (m) => !units(m) || rate(m, approved || qs[0]) == null,
+              ) && (
+                <p>Total parcial. Complete as grades e preços dos modelos.</p>
+              )}
+              <strong>
+                Total do item: {value == null ? "A definir" : money(value)}
+              </strong>
+
               <p>{i.description}</p>
               {links[i.attachment_path] && (
                 <p>
@@ -931,7 +1133,9 @@ export default function Budgets({
                   M("quantity");
                 }}
               >
-                Editar quantidade
+                {ms.length
+                  ? "Editar quantidade de referência"
+                  : "Editar quantidade"}
               </button>
               <details className="item-subsection" open>
                 <summary>Modelos e tamanhos</summary>
@@ -965,6 +1169,7 @@ export default function Budgets({
                         .map(([s, n]) => `${s === "UNICO" ? "U" : s}: ${n}`)
                         .join(" · ") || "Sem grade"}
                     </p>
+                    {modelLine(m, approved || qs[0])}{" "}
                     <button
                       className="secondary"
                       onClick={() => {
@@ -1036,11 +1241,15 @@ export default function Budgets({
                                 </a>
                               )}
                             </td>
-                            <td>{money(q.unit_price)}</td>
+                            <td>
+                              {ms.length
+                                ? ms.map((m) => modelLine(m, q))
+                                : money(q.unit_price)}
+                            </td>
                             <td>{money(q.shipping_cost || 0)}</td>
                             <td>
                               <b>
-                                {i.quantity == null ? "—" : money(amount(i, q))}
+                                {qty(i) == null ? "—" : money(amount(i, q))}
                               </b>
                             </td>
                             <td>
@@ -1094,7 +1303,6 @@ export default function Budgets({
               {item === i.id &&
                 ["quantity", "edit-item"].includes(mode) &&
                 editor()}
-              
             </div>
           </details>
         );
@@ -1105,19 +1313,28 @@ export default function Budgets({
           {(() => {
             const required = items.filter((i) => !/opcional/i.test(i.name)),
               optional = items.filter((i) => /opcional/i.test(i.name));
-            const price = (i: Row) => {
+            const price = (i: Row, id?: string) => {
+              const ms = listModels(i),
+                m = ms.find((x) => x.id === id);
               const qs = (data.quotes || []).filter(
                 (q) => q.budget_item_id === i.id && q.unit_price != null,
               );
-              const q = qs.find((q) => q.id === chosen[i.id]);
-              return q
-                ? Number(q.unit_price)
-                : qs.length
-                  ? Math.min(...qs.map((q) => Number(q.unit_price)))
-                  : null;
+              const chosenQ = qs.find((q) => q.id === chosen[i.id]);
+              const unit = (model?: Row) => {
+                const prices = (chosenQ ? [chosenQ] : qs).map((q) =>
+                  Number(model ? rate(model, q) : q.unit_price),
+                );
+                return prices.length
+                  ? Math.min(...prices)
+                  : (model?.unit_price ?? null);
+              };
+              if (m || !ms.length) return unit(m);
+              const values = ms.map((x) => unit(x));
+              return values.every((x) => x === values[0]) ? values[0] : null;
             };
-            const total = (rows: Row[]) =>
-              rows.reduce((sum, i) => sum + (price(i) ?? 0), 0);
+            const total = (rows: Row[], selection?: Record<string, string>) =>
+              rows.reduce((n, i) => n + (price(i, selection?.[i.id]) ?? 0), 0);
+
             const missing = required.filter((i) => price(i) === null);
             return (
               <>
@@ -1331,10 +1548,15 @@ export default function Budgets({
                       <p>
                         Valor:{" "}
                         {money(
-                          total(items.filter((i) => kitIds.includes(i.id))),
+                          total(
+                            items.filter((i) => kitIds.includes(i.id)),
+                            kitModels,
+                          ),
                         )}
                         {items.some(
-                          (i) => kitIds.includes(i.id) && price(i) === null,
+                          (i) =>
+                            kitIds.includes(i.id) &&
+                            price(i, kitModels[i.id]) === null,
                         )
                           ? " (parcial)"
                           : ""}
@@ -1390,12 +1612,12 @@ export default function Budgets({
                               </h2>
                             </summary>
                             <strong style={{ fontSize: 28 }}>
-                              {money(total(rows))}
+                              {money(total(rows, k.models))}
                             </strong>
                             {(rows.length !== k.ids.length ||
-                              rows.some((i) => price(i) === null)) && (
-                              <small> · Valor parcial</small>
-                            )}
+                              rows.some(
+                                (i) => price(i, k.models?.[i.id]) === null,
+                              )) && <small> · Valor parcial</small>}
                             <div
                               style={{
                                 display: "grid",
@@ -1455,9 +1677,9 @@ export default function Budgets({
                                           : ""}
                                     </strong>
                                     <small>
-                                      {price(i) === null
+                                      {price(i, k.models?.[i.id]) === null
                                         ? "A cotar"
-                                        : money(price(i)!)}
+                                        : money(price(i, k.models?.[i.id])!)}
                                     </small>
                                   </div>
                                 );
