@@ -80,3 +80,40 @@
 .tasks-toolbar>input,.tasks-toolbar>select{border-color:#173D83}
 @media(max-width:1100px){.kanban24{grid-template-columns:repeat(2,minmax(0,370px));gap:10px}}
 @media(max-width:760px){.kanban24{grid-template-columns:minmax(0,1fr)}.kanban24-column{min-height:0}.shell>aside{min-height:0}}
+
+@font-face{font-family:'Oferta do Dia';src:url('/Oferta-do-Dia.ttf') format('truetype');font-display:swap}
+:root{--title:'Oferta do Dia',Archivo,sans-serif}
+.shell>aside nav button,.shell .figma-header h1,.shell main h2,.shell main .front-heading,.shell main .product>summary strong{font-family:var(--title);font-weight:400;letter-spacing:.025em}
+.shell>aside nav button{height:auto;min-height:44px;font-size:22px;line-height:1.12;white-space:normal}
+.shell>aside nav{flex-shrink:0;max-width:100%}
+.shell>main,.hubcontent,.hubbar>*{min-width:0;max-width:100%}
+.hubcontent{padding-bottom:24px}
+.hubbar,.modeltools,.gradeQuick{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}
+.hubbar>*{width:auto;margin:0;max-width:100%}
+.hubbar button,.hubbar select,.hubbar input,.hubdetail button,.hubbox button{min-height:42px;border-radius:10px;font:700 14px Archivo,Arial,sans-serif;padding:10px 14px}
+.hubbar .finder{position:relative;flex:1 1 190px}
+.finder>div{position:absolute;top:100%;z-index:12;width:min(360px,100%);max-height:52vh;padding:12px;background:var(--card);box-shadow:0 8px 24px #2a1a1426;overflow:auto;border-radius:10px}
+.finder button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin:4px 0}
+.metrics,.hubgrid,.agenda{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));margin:14px 0 22px}
+.metrics article,.hubgrid article,.hubbox,.agenda article,.shell .hubdetail{border:1px solid var(--border);border-radius:14px;background:var(--card);padding:16px;overflow-wrap:anywhere;min-width:0}
+.metrics article{font-weight:700}.metrics article:first-child,.agenda .today{background:var(--yellow)}
+.metrics b{display:block;font:22px 'Archivo Black',Archivo,sans-serif;color:#004b99;margin-top:8px}
+.agenda{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.agenda article{padding:8px;min-height:100px;font-size:13px}
+.agenda button,.hubgrid button{width:100%;margin-top:5px;font:600 14px Archivo,sans-serif;text-align:left;white-space:normal;overflow-wrap:anywhere;background:#004b99;color:white;padding:8px;border-radius:8px}
+.hubbox{margin:10px 0}.hubbox summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+.hubdetail{width:100%;max-width:760px;scroll-margin-top:18px}
+.hubdetail form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:14px}.hubdetail fieldset{border:0;padding:0;min-width:0}
+.hubdetail :is(input,select,textarea){max-width:100%}.hubdetail :is(input[type=checkbox],button){width:auto;margin:5px}
+.hubdetail iframe{width:100%;height:50vh}.hubdetail img{max-width:100%;max-height:320px;display:block}
+.hubdetail progress{width:100%;accent-color:var(--blue)}
+.tablewrap{overflow:auto;max-width:100%}.tablewrap td{vertical-align:middle}.tablewrap td button{margin:3px;font-size:14px}
+.modeltools{margin:8px 0 0;gap:4px}.orc .modeltools button{font:700 12px Archivo,sans-serif;min-height:35px;padding:6px;width:auto;border-radius:7px}
+.gradeQuick label{width:62px}.gradeQuick input{min-width:0;width:100%;padding:7px}
+.gallery{padding:16px;max-width:94vw;border:0;border-radius:16px;background:var(--card)}.gallery::backdrop{background:#061638cc}.gallery img{display:block;max-width:82vw;max-height:65vh;object-fit:contain;margin:10px auto}
+.phoneOnly{display:none!important}
+@media(min-width:761px){.shell.figma-shell{grid-template-columns:248px minmax(0,1fr)}.shell.figma-shell>aside{width:248px}.shell.folded{grid-template-columns:minmax(0,1fr)}.shell.folded>aside{display:none}.shell.folded>main{grid-column:1}}
+@media(max-width:1050px){.agenda{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.hubcontent .figma-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.shell.figma-shell{display:block;width:100%}.shell.figma-shell>main{padding:12px 12px calc(76px + env(safe-area-inset-bottom));width:100%;margin:0}.shell.figma-shell>aside,.wideOnly{display:none!important}.phoneOnly{display:flex!important}.shell.drawer>aside{display:flex!important;position:fixed;inset:0 0 auto;z-index:40;width:100%;height:calc(100dvh - 60px);overflow:auto;align-items:stretch}.shell.drawer>aside .brand{display:none}.shell.drawer>aside nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;overflow:visible}.shell.drawer>aside nav button{width:100%;font-size:20px;white-space:normal}.dock{position:fixed;bottom:0;left:0;right:0;background:#011e63;z-index:45;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}.dock button{background:transparent;color:white;font:700 14px Archivo,sans-serif;padding:8px;min-height:44px}.dock button[aria-current]{color:#ffcc00}.hubbar{gap:6px}.hubbar>*{flex:auto}.hubbar .finder{order:-1;flex-basis:100%}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metrics article{padding:11px;font-size:13px}.metrics b{font-size:17px}.shell .toolbar>*{max-width:100%;min-width:0}.shell .editor{max-width:100%;height:auto;min-width:0}.hubcontent .orc .balance{bottom:calc(60px + env(safe-area-inset-bottom))}.shell .figma-header h1{font-size:30px;line-height:1.1}.shell .figma-header{max-width:100%;min-width:0;height:auto}.shell .hubcontent :is(.design-front-grid,.kanban24,.figma-columns){grid-template-columns:minmax(0,1fr);max-width:100%}.shell .hubcontent :is(.design-front,.kanban24-column,.figma-calendar,.design-fronts){max-width:100%;min-width:0}}
+
+.navset{display:grid;gap:5px;max-width:100%;min-width:0}.navset>div{font:700 11px Archivo,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:white;padding:15px 4px 6px}.shell aside .navset button{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){.shell.drawer>aside nav .navset{display:contents}.navset>div{grid-column:1/-1}.shell.drawer>aside nav .navset button{padding:8px;min-width:0}}

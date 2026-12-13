@@ -6,16 +6,42 @@ const sizes = ["P", "M", "G", "GG", "EX", "EXG", "G1", "G2", "G3", "UNICO"];
 export default function Budgets({
   db,
   canCreateCategory,
+  cycleId,
+  quick,
+  initial,
 }: {
   db: SupabaseClient;
   canCreateCategory: boolean;
+  cycleId?: string;
+  quick?: boolean;
+  initial?: string;
 }) {
+  const stages = ["Em negociação", "Encomendado", "Pago", "Recebido"];
+  const [table, Tbl] = useState(false),
+    [photo, Photo] = useState<Row | null>(null),
+    [count, Count] = useState<Record<string, number>>({});
+  function show(id: string, edit?: Row) {
+    Tbl(false);
+    if (edit) {
+      I(id);
+      SM(edit);
+      M("model");
+    }
+    requestAnimationFrame(() => {
+      const d = document.getElementById("orc-" + id);
+      d?.setAttribute("open", "");
+      if (edit) d?.querySelector(".item-subsection")?.setAttribute("open", "");
+      (d?.querySelector(".budget-inline-editor") || d)?.scrollIntoView({
+        block: "center",
+      });
+    });
+  }
   const [data, S] = useState<Record<string, Row[]>>({}),
     [cat, C] = useState(""),
     [item, I] = useState(""),
     [err, E] = useState(""),
     [busy, B] = useState(false),
-    [mode, M] = useState(""),
+    [mode, M] = useState(quick ? "pickCat" : ""),
     [model, SM] = useState<Row | null>(null),
     [quote, SQ] = useState<Row | null>(null),
     [chosen, SC] = useState<Record<string, string>>({});
@@ -89,10 +115,25 @@ export default function Budgets({
       void Promise.all([
         db.from("tasks").select("*").is("archived_at", null),
         db.from("profiles").select("id,full_name"),
-      ]).then(([a, b]) =>
+        db.from("task_budget_items").select("*").is("archived_at", null),
+        db.from("task_assignees").select("*").is("archived_at", null),
+      ]).then(([a, b, c, d]) =>
         S((prev) =>
           prev.budget_items === next.budget_items
-            ? { ...prev, tasks: a.data || [], profiles: b.data || [] }
+            ? {
+                ...prev,
+                tasks: (a.data || []).map((t) => ({
+                  ...t,
+                  items: c.data
+                    ?.filter((x) => x.task_id === t.id)
+                    .map((x) => x.budget_item_id),
+                  owners:
+                    d.data
+                      ?.filter((x) => x.task_id === t.id)
+                      .map((x) => x.profile_id) || [],
+                })),
+                profiles: b.data || [],
+              }
             : prev,
         ),
       );
@@ -130,7 +171,7 @@ export default function Budgets({
     void load();
   }, [db]);
   const cycle = data.cycles
-    ?.filter((c) => c.status === "ativo")
+    ?.filter((c) => (cycleId ? c.id === cycleId : c.status === "ativo"))
     .sort((a, b) => b.start_date.localeCompare(a.start_date))[0];
   const cats = (data.categories || []).filter(
       (c) => c.module === "orcamentos" && c.active,
@@ -220,7 +261,7 @@ export default function Budgets({
           unit_price: v("modelPrice") !== "" ? Number(v("modelPrice")) : null,
           ...files,
         };
-        if (model) {
+        if (model?.id) {
           const r = await db
             .from("budget_item_models")
             .update(payload)
@@ -582,7 +623,7 @@ export default function Budgets({
       </section>
     );
   }
-  const [search, F] = useState(""),
+  const [search, F] = useState(initial || ""),
     [supplier, U] = useState(""),
     [status, T] = useState(""),
     [owner, O] = useState("");
@@ -639,20 +680,24 @@ export default function Budgets({
     </span>
   );
 
+  const complete = (i: Row, q: Row) =>
+    listModels(i).every((m) => rate(m, q) != null);
   const rows = items.map((i) => {
     const qs = (data.quotes || [])
       .filter((q) => q.budget_item_id === i.id && q.unit_price != null)
-      .sort((a, b) => amount(i, a) - amount(i, b));
+      .sort(
+        (a, b) =>
+          Number(complete(i, b)) - Number(complete(i, a)) ||
+          amount(i, a) - amount(i, b),
+      );
     const approved = qs.find((q) => q.id === chosen[i.id]),
       best = approved || qs[0];
     const category = groups.find((b) => b.id === i.budget_id)?.name;
-    const tasks = (data.tasks || []).filter(
-      (t) => t.budget_item_id === i.id || t.id === i.task_id,
-    );
-    const owners = [i, ...tasks]
-      .map((t) => t.responsible_id || t.assignee_id)
-      .filter(Boolean);
-    const state = approved ? "Aprovado" : best ? "Em análise" : "Sem cotação";
+    const tasks = (data.tasks || []).filter((t) => t.items?.includes(i.id));
+    const owners = [i, ...tasks].flatMap((t) => t.owners || []).filter(Boolean);
+    const state =
+      i.production_stage ||
+      (approved ? "Aprovado" : best ? "Em análise" : "Sem cotação");
     return {
       i,
       qs,
@@ -688,7 +733,13 @@ export default function Budgets({
     sum = (list: typeof rows) => list.reduce((n, r) => n + (r.value ?? 0), 0);
   const savings = ok.reduce(
     (n, r) =>
-      n + (r.value == null ? 0 : amount(r.i, r.qs[r.qs.length - 1]) - r.value),
+      n +
+      (r.value == null || !r.approved || !complete(r.i, r.approved)
+        ? 0
+        : Math.max(
+            r.value,
+            ...r.qs.filter((q) => complete(r.i, q)).map((q) => amount(r.i, q)),
+          ) - r.value),
     0,
   );
   function download() {
@@ -772,10 +823,65 @@ export default function Budgets({
   }
   return (
     <div className="orc">
+      <div className="controls">
+        <button
+          aria-pressed={!table}
+          className={table ? "secondary" : ""}
+          onClick={() => Tbl(false)}
+        >
+          Cards
+        </button>
+        <button
+          aria-pressed={table}
+          className={table ? "" : "secondary"}
+          onClick={() => Tbl(true)}
+        >
+          Tabela
+        </button>
+      </div>
+      {photo && (
+        <dialog
+          className="gallery"
+          ref={(d) => {
+            if (d && !d.open) d.showModal();
+          }}
+          onCancel={() => Photo(null)}
+        >
+          <button onClick={() => Photo(null)}>Fechar</button>
+          <img
+            src={links[photo.list[photo.index].photo_path]}
+            alt={photo.list[photo.index].name}
+          />
+          <p>
+            {photo.list[photo.index].name} · {photo.list[photo.index].color} ·{" "}
+            {photo.index + 1}/{photo.list.length}
+          </p>
+          {[-1, 1].map((n) => (
+            <button
+              key={n}
+              onClick={() =>
+                Photo({
+                  ...photo,
+                  index:
+                    (photo.index + n + photo.list.length) % photo.list.length,
+                })
+              }
+            >
+              {n < 0 ? "Anterior" : "Próxima"}
+            </button>
+          ))}
+        </dialog>
+      )}
       <style>{`.orc{min-width:0;color:#2A1A14}.orc .controls,.orc .balance{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.orc .controls>*{width:auto;max-width:100%;min-width:0;margin:0}.orc .controls input{flex:1 1 180px}.orc .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}.orc .stats div,.orc .product{border:1px solid #E6D3C3;background:#FFFDFA;border-radius:12px;min-width:0}.orc .stats div{padding:16px;font-weight:600}.orc .stats b{display:block;color:#004B99;font-size:22px;margin-top:8px;overflow-wrap:anywhere}.orc .stats div:first-child{background:#FFCC00}.orc .product{margin:12px 0;overflow:hidden}.orc .product>summary{cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;background:#004B99;color:white;padding:16px;gap:14px}.orc .product>summary strong{font:24px 'Oferta do Dia',sans-serif;color:#FFCC00;display:block;overflow-wrap:anywhere}.orc .product>summary:after{content:'+';font-size:24px}.orc .product[open]>summary:after{content:'−'}.orc .inside{padding:16px;overflow-wrap:anywhere}.orc table{width:100%;border-collapse:collapse;white-space:nowrap}.orc th,.orc td{text-align:left;padding:10px;border-bottom:1px solid #E6D3C3}.orc th{background:#FFF9F3}.orc tr.active{background:#fff4bd}.orc .balance{position:sticky;bottom:0;z-index:3;justify-content:space-between;padding:16px;background:#FFCC00;border-radius:12px;color:#2A1A14;font-weight:bold}.orc summary{cursor:pointer}`}</style>
       <div className="controls">
         <button onClick={() => M(cat ? "item" : "pickCat")}>+ Novo item</button>
-        <button disabled={!items.length} onClick={() => M("pick")}>
+        <button
+          disabled={!items.length}
+          onClick={() => {
+            Tbl(false);
+            M("pick");
+          }}
+        >
           + Nova cotação
         </button>
         <button
@@ -921,7 +1027,7 @@ export default function Budgets({
           onChange={(e) => T(e.target.value)}
         >
           <option value="">Status</option>
-          {["Sem cotação", "Em análise", "Aprovado"].map((s) => (
+          {["Sem cotação", "Em análise", "Aprovado", ...stages].map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
@@ -948,365 +1054,597 @@ export default function Budgets({
             : "Carregando orçamentos…"}
         </p>
       )}
-      {visible.map(({ i, qs, value, category, state, tasks, approved }) => {
-        const ms = (data.budget_item_models || []).filter(
-          (m) => m.budget_item_id === i.id,
-        );
-        const src =
-          links[i.photo_path] || i.photo_url || links[ms[0]?.photo_path];
-        return (
-          <details key={i.id} id={"orc-" + i.id} className="product">
-            <summary>
-              {!ms.length && src && (
-                <img
-                  width="56"
-                  height="56"
-                  style={{
-                    objectFit: "contain",
-                    borderRadius: 8,
-                    background: "white",
-                  }}
-                  src={src}
-                  alt=""
-                />
-              )}
-              <span
-                style={{
-                  flex: ms.length ? "1 1 100%" : "1 1 200px",
-                  minWidth: 0,
-                }}
-              >
-                <strong>{i.name}</strong>
-                {ms.length > 0 && (
-                  <span
+      {table && (
+        <div className="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "Produto",
+                  "Modelo",
+                  "Cor",
+                  "Unidades",
+                  "Unitário",
+                  "Subtotal",
+                  "Status",
+                  "Ações",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.flatMap(({ i, qs, state, approved }) => {
+                const ms = listModels(i),
+                  q = approved || qs[0];
+                return (ms.length ? ms : [null]).map((m) => (
+                  <tr key={m?.id || i.id}>
+                    <td>{i.name}</td>
+                    <td>{m?.name || "—"}</td>
+                    <td>{m?.color || "—"}</td>
+                    <td>{m ? units(m) : qty(i)}</td>
+                    <td>
+                      {m
+                        ? rate(m, q) == null
+                          ? "—"
+                          : money(Number(rate(m, q)))
+                        : q
+                          ? money(q.unit_price)
+                          : "—"}
+                    </td>
+                    <td>
+                      {m
+                        ? subtotal(m, q)
+                        : q && qty(i)
+                          ? money(qty(i) * q.unit_price)
+                          : "—"}
+                    </td>
+                    <td>{state}</td>
+                    <td>
+                      <button onClick={() => show(i.id)}>Abrir</button>
+                    </td>
+                  </tr>
+                ));
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!table &&
+        visible.map(({ i, qs, value, category, state, tasks, approved }) => {
+          const ms = (data.budget_item_models || []).filter(
+            (m) => m.budget_item_id === i.id,
+          );
+          const src =
+            links[i.photo_path] || i.photo_url || links[ms[0]?.photo_path];
+          return (
+            <details key={i.id} id={"orc-" + i.id} className="product">
+              <summary>
+                {!ms.length && src && (
+                  <img
+                    width="56"
+                    height="56"
                     style={{
-                      display: "grid",
-                      gridTemplateColumns:
-                        "repeat(auto-fit,minmax(min(100%,155px),1fr))",
-                      gap: 10,
-                      margin: "10px 0",
+                      objectFit: "contain",
+                      borderRadius: 8,
+                      background: "white",
                     }}
-                  >
-                    {ms.map((m) => (
-                      <span
-                        key={m.id}
-                        style={{
-                          padding: 9,
-                          borderRadius: 10,
-                          background: "#FFFDFA",
-                          color: "#2A1A14",
-                          fontSize: 14,
-                          overflowWrap: "anywhere",
-                          lineHeight: 1.45,
-                        }}
-                      >
-                        {links[m.photo_path] ? (
-                          <img
-                            src={links[m.photo_path]}
-                            alt={[m.name, m.color].filter(Boolean).join(" · ")}
-                            style={{
-                              width: "100%",
-                              height: 125,
-                              display: "block",
-                              objectFit: "contain",
-                              borderRadius: 6,
-                            }}
-                          />
-                        ) : (
-                          <span
-                            style={{
-                              height: 125,
-                              display: "grid",
-                              placeItems: "center",
-                              background: "#FFF9F3",
-                              color: "#755647",
-                            }}
-                          >
-                            Sem foto
-                          </span>
-                        )}
-                        <b
-                          style={{
-                            display: "block",
-                            fontSize: 16,
-                            color: "#004B99",
-                            marginTop: 6,
-                          }}
-                        >
-                          {m.name}
-                        </b>
-                        <span style={{ display: "block" }}>
-                          {m.color || "Cor a definir"}
-                        </span>
-                        <span style={{ display: "block" }}>
-                          {Object.entries(m.sizes || {})
-                            .map(
-                              ([s, n]) => (s === "UNICO" ? "U" : s) + ": " + n,
-                            )
-                            .join(" · ") || "Grade a definir"}
-                        </span>
-                        <span style={{ display: "block", marginTop: 5 }}>
-                          {units(m) || "—"} un. ×{" "}
-                          {rate(m, approved || qs[0]) == null
-                            ? "A cotar"
-                            : money(Number(rate(m, approved || qs[0])))}
-                        </span>
-                        <b>Total · {subtotal(m, approved || qs[0])}</b>
-                      </span>
-                    ))}
-                  </span>
+                    src={src}
+                    alt=""
+                  />
                 )}
-                {category} · {qty(i) ?? "—"} {i.unit || "un."} · {qs.length}{" "}
-                {qs.length === 1 ? "cotação" : "cotações"}
-              </span>
-              <span>
-                {state}
-                {approved && " · " + vendor(approved)}
-              </span>
-              <b>{value === null ? "A definir" : money(value)}</b>
-            </summary>
-            <div className="inside">
-              <button
-                className="danger"
-                disabled={busy}
-                onClick={() => void archive("budget_items", i.id)}
-              >
-                Excluir item
-              </button>
-              {tasks.length > 0 && (
-                <section>
-                  <h3>Tarefas vinculadas</h3>
-                  {tasks.map((t) => (
-                    <p key={t.id}>
-                      {t.title || t.name} · {t.status}
-                    </p>
-                  ))}
-                </section>
-              )}
-              <div className="budget-photo">
-                {links[i.photo_path] || i.photo_url ? (
-                  <img src={links[i.photo_path] || i.photo_url} alt={i.name} />
-                ) : (
-                  "Foto do produto"
-                )}
-              </div>
-              <p>Quantidade: {qty(i) ?? "A definir"}</p>
-              {ms.length > 0 && i.quantity != null && qty(i) !== i.quantity && (
-                <p>
-                  Quantidade de referência: {i.quantity}. Confira as grades.
-                </p>
-              )}
-              {ms.some(
-                (m) => !units(m) || rate(m, approved || qs[0]) == null,
-              ) && (
-                <p>Total parcial. Complete as grades e preços dos modelos.</p>
-              )}
-              <strong>
-                Total do item: {value == null ? "A definir" : money(value)}
-              </strong>
-
-              <p>{i.description}</p>
-              {links[i.attachment_path] && (
-                <p>
-                  <a
-                    href={links[i.attachment_path]}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {i.attachment_name || "Abrir anexo"}
-                  </a>
-                </p>
-              )}
-              <button
-                className="secondary"
-                onClick={() => {
-                  I(i.id);
-                  M("edit-item");
-                }}
-              >
-                Editar item / foto
-              </button>
-              <button
-                className="secondary"
-                onClick={() => {
-                  I(i.id);
-                  M("quantity");
-                }}
-              >
-                {ms.length
-                  ? "Editar quantidade de referência"
-                  : "Editar quantidade"}
-              </button>
-              <details className="item-subsection" open>
-                <summary>Modelos e tamanhos</summary>
-                <button
-                  onClick={() => {
-                    I(i.id);
-                    SM(null);
-                    M("model");
+                <span
+                  style={{
+                    flex: ms.length ? "1 1 100%" : "1 1 200px",
+                    minWidth: 0,
                   }}
                 >
-                  + Modelo
-                </button>
-                {ms.map((m) => (
-                  <div className="budget-model" key={m.id}>
-                    <strong>{m.name}</strong>
-                    {links[m.photo_path] && (
-                      <img
-                        src={links[m.photo_path]}
-                        alt={m.name}
-                        style={{
-                          display: "block",
-                          maxWidth: "100%",
-                          maxHeight: 180,
-                          objectFit: "contain",
-                        }}
-                      />
-                    )}
-                    <p>{m.specification}</p>
-                    <p>
-                      {Object.entries(m.sizes || {})
-                        .map(([s, n]) => `${s === "UNICO" ? "U" : s}: ${n}`)
-                        .join(" · ") || "Sem grade"}
-                    </p>
-                    {modelLine(m, approved || qs[0])}{" "}
-                    <button
-                      className="secondary"
-                      onClick={() => {
-                        I(i.id);
-                        SM(m);
-                        M("model");
+                  <strong>{i.name}</strong>
+                  {ms.length > 0 && (
+                    <span
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns:
+                          "repeat(auto-fit,minmax(min(100%,155px),1fr))",
+                        gap: 10,
+                        margin: "10px 0",
                       }}
                     >
-                      Editar
-                    </button>
-                    <button
-                      className="danger"
-                      disabled={busy}
-                      onClick={() => void archive("budget_item_models", m.id)}
-                    >
-                      Excluir
-                    </button>
-                  </div>
-                ))}
-                <p>
-                  Total planejado:{" "}
-                  {ms.reduce(
-                    (a, m) =>
-                      a +
-                      Object.values(m.sizes || {}).reduce<number>(
-                        (b, n) => b + Number(n),
-                        0,
-                      ),
-                    0,
-                  )}
-                </p>
-                {item === i.id && mode === "model" && editor()}
-              </details>
-              <details className="item-subsection quotes" open>
-                <summary>Cotações</summary>
-                {qs.length > 0 && (
-                  <div style={{ overflowX: "auto" }}>
-                    <table>
-                      <thead>
-                        <tr>
-                          {[
-                            "Fornecedor",
-                            "Unitário",
-                            "Frete",
-                            "Total",
-                            "Entrega",
-                            "Ações",
-                          ].map((h) => (
-                            <th key={h}>{h}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {qs.map((q) => (
-                          <tr
-                            key={q.id}
-                            className={approved === q ? "active" : ""}
+                      {ms.map((m) => (
+                        <span
+                          key={m.id}
+                          style={{
+                            padding: 9,
+                            borderRadius: 10,
+                            background: "#FFFDFA",
+                            color: "#2A1A14",
+                            fontSize: 14,
+                            overflowWrap: "anywhere",
+                            lineHeight: 1.45,
+                          }}
+                        >
+                          {links[m.photo_path] ? (
+                            <img
+                              tabIndex={0}
+                              role="button"
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  e.currentTarget.click();
+                                }
+                              }}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                const list = ms.filter(
+                                  (x) => links[x.photo_path],
+                                );
+                                Photo({ list, index: list.indexOf(m) });
+                              }}
+                              src={links[m.photo_path]}
+                              alt={[m.name, m.color]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              style={{
+                                width: "100%",
+                                height: 125,
+                                display: "block",
+                                objectFit: "contain",
+                                borderRadius: 6,
+                              }}
+                            />
+                          ) : (
+                            <span
+                              style={{
+                                height: 125,
+                                display: "grid",
+                                placeItems: "center",
+                                background: "#FFF9F3",
+                                color: "#755647",
+                              }}
+                            >
+                              Sem foto
+                            </span>
+                          )}
+                          <b
+                            style={{
+                              display: "block",
+                              fontSize: 16,
+                              color: "#004B99",
+                              marginTop: 6,
+                            }}
                           >
-                            <td>
-                              {vendor(q)}
-                              {links[q.attachment_path] && (
-                                <a
-                                  href={links[q.attachment_path]}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  {" "}
-                                  · Anexo
-                                </a>
-                              )}
-                            </td>
-                            <td>
-                              {ms.length
-                                ? ms.map((m) => modelLine(m, q))
-                                : money(q.unit_price)}
-                            </td>
-                            <td>{money(q.shipping_cost || 0)}</td>
-                            <td>
-                              <b>
-                                {qty(i) == null ? "—" : money(amount(i, q))}
-                              </b>
-                            </td>
-                            <td>
-                              {q.delivery_date
-                                ?.split("-")
-                                .reverse()
-                                .join("/") || "—"}
-                            </td>
-                            <td>
+                            {m.name}
+                          </b>
+                          <span style={{ display: "block" }}>
+                            {m.color || "Cor a definir"}
+                          </span>
+                          <span style={{ display: "block" }}>
+                            {Object.entries(m.sizes || {})
+                              .map(
+                                ([s, n]) =>
+                                  (s === "UNICO" ? "U" : s) + ": " + n,
+                              )
+                              .join(" · ") || "Grade a definir"}
+                          </span>
+                          <span style={{ display: "block", marginTop: 5 }}>
+                            {units(m) || "—"} un. ×{" "}
+                            {rate(m, approved || qs[0]) == null
+                              ? "A cotar"
+                              : money(Number(rate(m, approved || qs[0])))}
+                          </span>
+                          <b>Total · {subtotal(m, approved || qs[0])}</b>
+                          <span className="modeltools">
+                            {["Editar", "Duplicar", "Excluir"].map((a, idx) => (
                               <button
-                                disabled={busy || approved === q}
-                                onClick={() => void choose(i.id, q.id)}
-                              >
-                                {approved === q ? "Aprovada" : "Aprovar"}
-                              </button>
-                              <button
-                                className="secondary"
-                                onClick={() => {
-                                  I(i.id);
-                                  SQ(q);
-                                  M("quote");
+                                type="button"
+                                disabled={busy}
+                                key={a}
+                                className={idx === 2 ? "danger" : "secondary"}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  if (idx === 2)
+                                    void archive("budget_item_models", m.id);
+                                  else
+                                    show(
+                                      i.id,
+                                      idx
+                                        ? {
+                                            ...m,
+                                            id: null,
+                                            photo_path: null,
+                                            color: "",
+                                            unit_price: rate(
+                                              m,
+                                              approved || qs[0],
+                                            ),
+                                          }
+                                        : m,
+                                    );
                                 }}
                               >
-                                Editar
+                                {a}
                               </button>
-                              <button
-                                className="danger"
-                                disabled={busy}
-                                onClick={() => void archive("quotes", q.id)}
-                              >
-                                Excluir
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                            ))}
+                          </span>
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  {category} · {qty(i) ?? "—"} {i.unit || "un."} · {qs.length}{" "}
+                  {qs.length === 1 ? "cotação" : "cotações"}
+                </span>
+                <span>
+                  {state}
+                  {approved && " · " + vendor(approved)}
+                </span>
+                <b>{value === null ? "A definir" : money(value)}</b>
+              </summary>
+              <div className="inside">
+                <label>
+                  Etapa de produção
+                  <select
+                    value={i.production_stage || ""}
+                    onChange={async (e) => {
+                      const r = await db
+                        .from("budget_items")
+                        .update({ production_stage: e.target.value || null })
+                        .eq("id", i.id);
+                      if (r.error) E(r.error.message);
+                      else await load();
+                    }}
+                  >
+                    <option value="">Automática pela cotação</option>
+                    {stages.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                {canCreateCategory &&
+                  i.production_stage === "Recebido" &&
+                  cycle && (
+                    <Receive
+                      db={db}
+                      item={i}
+                      cycleId={cycle.id}
+                      quantity={qty(i)}
+                    />
+                  )}
+                <button
+                  className="danger"
+                  disabled={busy}
+                  onClick={() => void archive("budget_items", i.id)}
+                >
+                  Excluir item
+                </button>
+                {tasks.length > 0 && (
+                  <section>
+                    <h3>Tarefas vinculadas</h3>
+                    {tasks.map((t) => (
+                      <p key={t.id}>
+                        {t.title || t.name} · {t.status}
+                      </p>
+                    ))}
+                  </section>
+                )}
+                <div className="budget-photo">
+                  {links[i.photo_path] || i.photo_url ? (
+                    <img
+                      src={links[i.photo_path] || i.photo_url}
+                      alt={i.name}
+                    />
+                  ) : (
+                    "Foto do produto"
+                  )}
+                </div>
+                <p>Quantidade: {qty(i) ?? "A definir"}</p>
+                {ms.length > 0 &&
+                  i.quantity != null &&
+                  qty(i) !== i.quantity && (
+                    <p>
+                      Quantidade de referência: {i.quantity}. Confira as grades.
+                    </p>
+                  )}
+                {ms.some(
+                  (m) => !units(m) || rate(m, approved || qs[0]) == null,
+                ) && (
+                  <p>Total parcial. Complete as grades e preços dos modelos.</p>
+                )}
+                <strong>
+                  Total do item: {value == null ? "A definir" : money(value)}
+                </strong>
+
+                <p>{i.description}</p>
+                {links[i.attachment_path] && (
+                  <p>
+                    <a
+                      href={links[i.attachment_path]}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {i.attachment_name || "Abrir anexo"}
+                    </a>
+                  </p>
                 )}
                 <button
+                  className="secondary"
                   onClick={() => {
                     I(i.id);
-                    SQ(null);
-                    M("quote");
+                    M("edit-item");
                   }}
                 >
-                  + Cotação
+                  Editar item / foto
                 </button>
-                {item === i.id && mode === "quote" && editor()}
-              </details>
-              {item === i.id &&
-                ["quantity", "edit-item"].includes(mode) &&
-                editor()}
-            </div>
-          </details>
-        );
-      })}
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    I(i.id);
+                    M("quantity");
+                  }}
+                >
+                  {ms.length
+                    ? "Editar quantidade de referência"
+                    : "Editar quantidade"}
+                </button>
+                <details className="item-subsection" open>
+                  <summary>Modelos e tamanhos</summary>
+                  <button
+                    onClick={() => {
+                      I(i.id);
+                      SM(null);
+                      M("model");
+                    }}
+                  >
+                    + Modelo
+                  </button>
+                  {ms.map((m) => (
+                    <div className="budget-model" key={m.id}>
+                      <strong>{m.name}</strong>
+                      <form
+                        className="gradeQuick"
+                        key={JSON.stringify(m.sizes)}
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          const f = new FormData(e.currentTarget),
+                            grade = Object.fromEntries(
+                              sizes
+                                .filter((x) => Number(f.get(x)) > 0)
+                                .map((x) => [x, Number(f.get(x))]),
+                            );
+                          if (grade.UNICO && Object.keys(grade).length > 1)
+                            return alert("Use tamanho único ou grade.");
+                          B(true);
+                          const res = await db
+                            .from("budget_item_models")
+                            .update({ sizes: grade })
+                            .eq("id", m.id)
+                            .select("id")
+                            .single();
+                          if (res.error) alert(res.error.message);
+                          else await load();
+                          B(false);
+                        }}
+                      >
+                        {sizes.map((x) => (
+                          <label key={x}>
+                            {x === "UNICO" ? "U" : x}
+                            <input
+                              name={x}
+                              type="number"
+                              min="0"
+                              step="1"
+                              defaultValue={m.sizes?.[x] ?? ""}
+                            />
+                          </label>
+                        ))}
+                        <button disabled={busy}>Salvar grade</button>
+                      </form>
+                      {links[m.photo_path] && (
+                        <img
+                          src={links[m.photo_path]}
+                          alt={m.name}
+                          style={{
+                            display: "block",
+                            maxWidth: "100%",
+                            maxHeight: 180,
+                            objectFit: "contain",
+                          }}
+                        />
+                      )}
+                      <p>{m.specification}</p>
+                      <p>
+                        {Object.entries(m.sizes || {})
+                          .map(([s, n]) => `${s === "UNICO" ? "U" : s}: ${n}`)
+                          .join(" · ") || "Sem grade"}
+                      </p>
+                      {modelLine(m, approved || qs[0])}{" "}
+                      <button
+                        className="secondary"
+                        onClick={() => {
+                          I(i.id);
+                          SM(m);
+                          M("model");
+                        }}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        className="danger"
+                        disabled={busy}
+                        onClick={() => void archive("budget_item_models", m.id)}
+                      >
+                        Excluir
+                      </button>
+                    </div>
+                  ))}
+                  <p>
+                    Total planejado:{" "}
+                    {ms.reduce(
+                      (a, m) =>
+                        a +
+                        Object.values(m.sizes || {}).reduce<number>(
+                          (b, n) => b + Number(n),
+                          0,
+                        ),
+                      0,
+                    )}
+                  </p>
+                  {item === i.id && mode === "model" && editor()}
+                </details>
+                <details className="item-subsection quotes" open>
+                  <summary>Cotações</summary>
+                  {qs.length > 0 && (
+                    <div style={{ overflowX: "auto" }}>
+                      <table>
+                        <thead>
+                          <tr>
+                            {[
+                              "Fornecedor",
+                              "Unitário",
+                              "Frete",
+                              "Total",
+                              "Entrega",
+                              "Ações",
+                            ].map((h) => (
+                              <th key={h}>{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {qs.map((q) => (
+                            <tr
+                              key={q.id}
+                              className={approved === q ? "active" : ""}
+                            >
+                              <td>
+                                {vendor(q)}
+                                {qs.length > 1 &&
+                                  qty(i) != null &&
+                                  ms.every(
+                                    (m) => units(m) && rate(m, q) != null,
+                                  ) &&
+                                  amount(i, q) ===
+                                    Math.min(
+                                      ...qs
+                                        .filter((x) =>
+                                          ms.every((m) => rate(m, x) != null),
+                                        )
+                                        .map((x) => amount(i, x)),
+                                    ) && <b> · Menor total</b>}
+                                {q.delivery_date &&
+                                  qs.length > 1 &&
+                                  q.delivery_date ===
+                                    qs
+                                      .map((x) => x.delivery_date)
+                                      .filter(Boolean)
+                                      .sort()[0] && <b> · Primeira entrega</b>}
+                                {links[q.attachment_path] && (
+                                  <a
+                                    href={links[q.attachment_path]}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    {" "}
+                                    · Anexo
+                                  </a>
+                                )}
+                              </td>
+                              <td>
+                                {ms.length
+                                  ? ms.map((m) => {
+                                      const rates = qs
+                                        .map((x) => rate(m, x))
+                                        .filter((x) => x != null)
+                                        .map(Number);
+                                      return (
+                                        <div key={m.id}>
+                                          {modelLine(m, q)}
+                                          {rates.length > 1 &&
+                                            rate(m, q) != null &&
+                                            Number(rate(m, q)) ===
+                                              Math.min(...rates) && (
+                                              <small>
+                                                Menor preço · economia de{" "}
+                                                {money(
+                                                  (Math.max(...rates) -
+                                                    Math.min(...rates)) *
+                                                    units(m),
+                                                )}
+                                              </small>
+                                            )}
+                                        </div>
+                                      );
+                                    })
+                                  : money(q.unit_price)}
+                              </td>
+                              <td>{money(q.shipping_cost || 0)}</td>
+                              <td>
+                                <b>
+                                  {!complete(i, q)
+                                    ? "Preço pendente"
+                                    : qty(i) == null
+                                      ? "—"
+                                      : money(amount(i, q))}
+                                </b>
+                              </td>
+                              <td>
+                                {q.delivery_date
+                                  ?.split("-")
+                                  .reverse()
+                                  .join("/") || "—"}
+                              </td>
+                              <td>
+                                <button
+                                  disabled={
+                                    busy || approved === q || !complete(i, q)
+                                  }
+                                  onClick={() => void choose(i.id, q.id)}
+                                >
+                                  {approved === q ? "Aprovada" : "Aprovar"}
+                                </button>
+                                <button
+                                  className="secondary"
+                                  onClick={() => {
+                                    I(i.id);
+                                    SQ(q);
+                                    M("quote");
+                                  }}
+                                >
+                                  Editar
+                                </button>
+                                <button
+                                  className="danger"
+                                  disabled={busy}
+                                  onClick={() => void archive("quotes", q.id)}
+                                >
+                                  Excluir
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  <button
+                    onClick={() => {
+                      I(i.id);
+                      SQ(null);
+                      M("quote");
+                    }}
+                  >
+                    + Cotação
+                  </button>
+                  {item === i.id && mode === "quote" && editor()}
+                </details>
+                {item === i.id &&
+                  ["quantity", "edit-item"].includes(mode) &&
+                  editor()}
+              </div>
+            </details>
+          );
+        })}
       {cat && (
         <details>
           <summary>Composição e tipos de kit</summary>
@@ -1322,10 +1660,12 @@ export default function Budgets({
               const chosenQ = qs.find((q) => q.id === chosen[i.id]);
               const unit = (model?: Row) => {
                 const prices = (chosenQ ? [chosenQ] : qs).map((q) =>
-                  Number(model ? rate(model, q) : q.unit_price),
+                  model ? rate(model, q) : Number(q.unit_price),
                 );
                 return prices.length
-                  ? Math.min(...prices)
+                  ? prices.some((x) => x != null)
+                    ? Math.min(...prices.filter((x) => x != null).map(Number))
+                    : null
                   : (model?.unit_price ?? null);
               };
               if (m || !ms.length) return unit(m);
@@ -1612,8 +1952,32 @@ export default function Budgets({
                               </h2>
                             </summary>
                             <strong style={{ fontSize: 28 }}>
-                              {money(total(rows, k.models))}
+                              {money(total(rows, k.models))} por kit
                             </strong>
+                            <label>
+                              Quantidade de kits
+                              <input
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={count[k.id] ?? 1}
+                                onChange={(e) =>
+                                  Count({
+                                    ...count,
+                                    [k.id]: Math.max(
+                                      1,
+                                      Math.floor(Number(e.target.value)),
+                                    ),
+                                  })
+                                }
+                              />
+                            </label>
+                            <p>
+                              Produção ·{" "}
+                              {money(
+                                total(rows, k.models) * (count[k.id] ?? 1),
+                              )}
+                            </p>
                             {(rows.length !== k.ids.length ||
                               rows.some(
                                 (i) => price(i, k.models?.[i.id]) === null,
@@ -1738,4 +2102,112 @@ function money(n: number) {
     style: "currency",
     currency: "BRL",
   });
+}
+
+function Receive({
+  db,
+  item,
+  cycleId,
+  quantity,
+}: {
+  db: SupabaseClient;
+  item: Row;
+  cycleId: string;
+  quantity: number | null;
+}) {
+  const [skus, S] = useState<Row[]>([]),
+    [posted, P] = useState<number | null>(null),
+    [busy, B] = useState(false),
+    [error, E] = useState("");
+  const reason = "Recebimento · " + item.id;
+  async function load() {
+    const [stock, history] = await Promise.all([
+      db
+        .from("v_stock_balance")
+        .select("variant_id,sku,product_name,color,size"),
+      db
+        .from("stock_movements")
+        .select("quantity")
+        .eq("reason", reason)
+        .eq("cycle_id", cycleId),
+    ]);
+    if (stock.error || history.error) {
+      E(stock.error?.message || history.error?.message || "");
+      return;
+    }
+    S(stock.data || []);
+    P((history.data || []).reduce((a, x) => a + Number(x.quantity), 0));
+  }
+  useEffect(() => {
+    void load();
+  }, []);
+  return (
+    <details className="hubbox">
+      <summary>
+        Entrada no estoque · {posted ?? "—"} de {quantity ?? "—"} un.
+      </summary>
+      {error && <p role="alert">{error}</p>}
+      {quantity && posted != null && posted < quantity ? (
+        <form
+          className="controls"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            if (
+              !confirm(
+                "Registrar " +
+                  f.get("units") +
+                  " unidades de " +
+                  item.name +
+                  " no estoque selecionado?",
+              )
+            )
+              return;
+            B(true);
+            const x = await db
+              .from("stock_movements")
+              .insert({
+                variant_id: f.get("variant"),
+                cycle_id: cycleId,
+                reason,
+                movement_type: "entrada",
+                quantity: Number(f.get("units")),
+              });
+            if (x.error) E(x.error.message);
+            else await load();
+            B(false);
+          }}
+        >
+          <select name="variant" required>
+            <option value="">Escolha a variação</option>
+            {skus.map((v) => (
+              <option key={v.variant_id} value={v.variant_id}>
+                {[v.sku, v.product_name, v.color, v.size]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </option>
+            ))}
+          </select>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            required
+            name="units"
+            aria-label="Unidades recebidas"
+            max={quantity - posted}
+          />
+          <button disabled={busy}>Registrar entrada</button>
+        </form>
+      ) : (
+        <p>
+          {!quantity
+            ? "Defina as quantidades do item."
+            : posted === null
+              ? "Carregando…"
+              : "Entrada registrada."}
+        </p>
+      )}
+    </details>
+  );
 }
